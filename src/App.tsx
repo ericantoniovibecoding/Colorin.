@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback, type PointerEvent as ReactPointerEvent, type KeyboardEvent as ReactKeyboardEvent } from 'react';
-import { ArrowDownToLine, ArrowLeft, ArrowRight, Check, ChevronDown, Copy, Crosshair, Hand, ImagePlus, Image as ImageIcon, LoaderCircle, LayoutGrid, Maximize, Minus, Moon, Palette, Pipette, Plus, ShieldCheck, SlidersHorizontal, Star, Sun, Trash2, Upload, X } from 'lucide-react';
+import { ArrowDownToLine, ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, Copy, Crosshair, Hand, ImagePlus, Image as ImageIcon, LoaderCircle, LayoutGrid, Maximize, Minus, Moon, Palette, Pipette, Plus, ShieldCheck, SlidersHorizontal, Star, Sun, Trash2, Upload, X } from 'lucide-react';
 import { codes, pack, percentage, PAGE_SIZE, type Swatch, type Page } from './colors';
 import type { Request, Response } from './protocol';
 import { exportPalette, type ExportFormat } from './export';
@@ -303,7 +303,7 @@ export default function App() {
         <div className="header-actions">
           <button className="icon-btn theme-btn" title={theme==='dark'?'Modo claro':'Modo oscuro'} aria-label={theme==='dark'?'Activar modo claro':'Activar modo oscuro'} onClick={()=>setTheme(theme==='dark'?'light':'dark')}>{theme==='dark'?<Sun size={18}/>:<Moon size={18}/>}</button>
           {meta&&<>{mode!=='choose'&&<button className="secondary-btn mode-switch" onClick={()=>enterMode(mode==='basic'?'expert':'basic')} title={mode==='basic'?'Cambiar a modo experto':'Cambiar a modo básico'} aria-label={mode==='basic'?'Cambiar a modo experto':'Cambiar a modo básico'}>{mode==='basic'?<SlidersHorizontal size={17}/>:<LayoutGrid size={17}/>}<span>{mode==='basic'?'Experto':'Básico'}</span></button>}<button className="delete-btn" title="Eliminar imagen actual" aria-label="Eliminar imagen actual" onClick={reset}><Trash2 size={17}/><span>Eliminar imagen</span></button><button className="primary-btn" aria-label="Abrir imagen" onClick={()=>fileInput.current?.click()}><Upload size={15}/><span>Abrir imagen</span></button></>}
-          {!meta&&<a className="welcome-doc-link" href="https://github.com/ericantoniovibecoding/chromadrop#guía-de-uso" target="_blank" rel="noreferrer">Guía de uso <ArrowRight size={14}/></a>}
+          <a className={'welcome-doc-link '+(meta?'editor-doc-link':'')} href={import.meta.env.BASE_URL+'docs/'} target={meta?'_blank':undefined} rel={meta?'noopener noreferrer':undefined} aria-label="Documentación" title={meta?'Abrir documentación en otra pestaña':'Documentación'}><BookOpen size={17}/><span>Documentación</span></a>
         </div>
       </header>
       {!meta&&<main className="welcome-main" aria-labelledby="welcome-title">
@@ -329,7 +329,7 @@ export default function App() {
           <section id="welcome-saved" className="welcome-saved" hidden={!showSaved} aria-label="Colores favoritos">
             {favorites.length===0?<p className="muted note">Todavía no tienes colores guardados. Abre una imagen y pulsa la estrella del inspector.</p>:<>
               <div className="welcome-saved-grid">{favoriteItems.map(c=><button key={c.key} className={'grid-color '+(selected?.key===c.key?'selected':'')} onClick={()=>selectColor(c)} aria-pressed={selected?.key===c.key} title={'Ver '+codes(c.key).HEX}><span className="grid-swatch checker"><span style={swatchStyle(c.key)}/></span><code>{codes(c.key).HEX}</code></button>)}</div>
-              {selected&&selectedCodes&&favorites.includes(selected.key)&&<div className="welcome-saved-inspector"><div className="section-heading"><h2>{selectedCodes.HEX}</h2><button className="icon-btn" onClick={()=>{toggleFavorite(selected.key);setSelected(null);}} aria-label="Quitar favorito"><Trash2 size={17}/></button></div><div className="code-table">{Object.entries(selectedCodes).map(([label,value])=><button key={label} className="code-row" onClick={()=>void copy(value)} aria-label={'Copiar '+label+' '+value}><span className="code-label">{label}</span><code>{value}</code>{copied===value?<Check size={14}/>:<Copy size={14}/>}</button>)}</div></div>}
+              {selected&&selectedCodes&&favorites.includes(selected.key)&&<div className="welcome-saved-inspector"><div className="section-heading"><h2>{selectedCodes.HEX}</h2><button className="icon-btn" onClick={()=>{toggleFavorite(selected.key);setSelected(null);}} aria-label="Quitar favorito"><Trash2 size={17}/></button></div><div className="code-table">{Object.entries(selectedCodes).map(([label,value])=><button key={label} className={'code-row '+(copied===value?'just-copied':'')} onClick={()=>void copy(value)} aria-label={'Copiar '+label+' '+value}><span className="code-label">{label}</span><code>{value}</code>{copied===value?<Check size={14}/>:<Copy size={14}/>}</button>)}</div></div>}
               <div className="welcome-saved-export"><span className="muted">Exportar favoritos</span><div className="export-buttons">{(['PNG','JSON','CSS'] as const).map(format=><button key={format} className="secondary-btn" disabled={exporting} onClick={()=>void doExport(format,'favorites')}>{format}<ArrowDownToLine size={14}/></button>)}</div></div>
             </>}
           </section>
@@ -355,8 +355,8 @@ export default function App() {
           {busy&&<div className="basic-state" role="status"><LoaderCircle size={23} className="spin"/><strong>Analizando imagen… {progress}%</strong></div>}
           {error&&<p className="simple-error" role="alert">{error}</p>}
           {!busy&&!error&&!page.items.length&&<p className="basic-state">No se encontraron colores.</p>}
-          <div className="basic-grid">{page.items.map(c=><div key={c.key} className="basic-color">
-            <button className="basic-copy" onClick={()=>void copy(codes(c.key).HEX)} aria-label={'Copiar '+codes(c.key).HEX}>
+          <div className="basic-grid" key={page.index}>{page.items.map((c,i)=><div key={c.key} className="basic-color" style={{animationDelay:Math.min(i,12)*13+'ms'}}>
+            <button className={'basic-copy '+(copied===codes(c.key).HEX?'just-copied':'')} onClick={()=>void copy(codes(c.key).HEX)} aria-label={'Copiar '+codes(c.key).HEX}>
               <span className="basic-swatch checker"><span style={swatchStyle(c.key)}/></span>
               <span className="basic-code"><code>{codes(c.key).HEX}</code>{copied===codes(c.key).HEX?<Check size={16}/>:<Copy size={16}/>}</span>
             </button>
@@ -406,7 +406,7 @@ export default function App() {
         <aside className="colors-panel" aria-label="Colores extraídos">
           <section ref={inspectorSection} className="inspector"><div className="section-heading"><h2>Color seleccionado</h2><span className="muted tiny">RGBA / sRGB</span></div>
             {selected&&selectedCodes?<><div className="selected-row"><div className="selected-swatch checker"><div style={swatchStyle(selected.key)}/></div><div className="selected-info"><strong>{selectedCodes.HEX}</strong><span>{percentage(selected.count,total)} {selected.count!==undefined?(selected.grouped?'del grupo':'de la imagen'):''}</span></div><button className={'icon-btn favorite-btn '+(favorites.includes(selected.key)?'is-favorite':'')} title={favorites.includes(selected.key)?'Quitar favorito':'Guardar favorito'} aria-label={favorites.includes(selected.key)?'Quitar favorito':'Guardar favorito'} aria-pressed={favorites.includes(selected.key)} onClick={()=>toggleFavorite(selected.key)}><Star size={19} fill={favorites.includes(selected.key)?'currentColor':'none'}/></button></div>
-            <div className="code-table">{Object.entries(selectedCodes).map(([label,value])=><button key={label} className="code-row" onClick={()=>void copy(value)} title={'Copiar '+label} aria-label={'Copiar '+label+' '+value}><span className="code-label">{label}</span><code>{value}</code>{copied===value?<Check size={14} className="accent"/>:<Copy size={14}/>}</button>)}</div></>:<div className="inspector-empty"><div className="unselected checker"/><div><strong>Ningún color seleccionado</strong><p>Usa el gotero o elige un color de la paleta.</p></div></div>}
+            <div className="code-table">{Object.entries(selectedCodes).map(([label,value])=><button key={label} className={'code-row '+(copied===value?'just-copied':'')} onClick={()=>void copy(value)} title={'Copiar '+label} aria-label={'Copiar '+label+' '+value}><span className="code-label">{label}</span><code>{value}</code>{copied===value?<Check size={14} className="accent"/>:<Copy size={14}/>}</button>)}</div></>:<div className="inspector-empty"><div className="unselected checker"/><div><strong>Ningún color seleccionado</strong><p>Usa el gotero o elige un color de la paleta.</p></div></div>}
           </section>
           <section ref={paletteSection} className="palette-panel"><div className="section-heading"><h2>Paleta de colores</h2><span className="muted tiny">{number(page.total)} únicos</span></div>
             <div className="tabs" role="group" aria-label="Tipo de paleta">
