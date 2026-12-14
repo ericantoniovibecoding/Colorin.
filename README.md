@@ -27,7 +27,7 @@ La salida estática se genera en dist/.
 - Desplazamiento, zoom hasta 3200 %, ajuste al lienzo y tamaño real.
 - Favoritos persistentes y tema claro/oscuro mediante localStorage.
 - Exportación PNG, JSON y variables CSS de la paleta activa: dominantes, favoritos o página actual de colores únicos.
-- Interfaz adaptable, controles táctiles y navegación por teclado.
+- Interfaz adaptable con navegación inferior en móviles, controles táctiles amplios, copia y favoritos rápidos, zoom con dos dedos y navegación por teclado.
 
 ## Atajos
 

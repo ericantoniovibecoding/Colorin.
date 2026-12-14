@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback, type PointerEvent as ReactPointerEvent, type KeyboardEvent as ReactKeyboardEvent } from 'react';
-import { ArrowDownToLine, ArrowLeft, ArrowRight, Check, ChevronDown, Copy, Crosshair, Hand, ImagePlus, Image as ImageIcon, LoaderCircle, Maximize, Minus, Moon, Pipette, Plus, ShieldCheck, Star, Sun, Upload, X } from 'lucide-react';
+import { ArrowDownToLine, ArrowLeft, ArrowRight, Check, ChevronDown, Copy, Crosshair, Hand, ImagePlus, Image as ImageIcon, LoaderCircle, Maximize, Minus, Moon, Palette, Pipette, Plus, ShieldCheck, Star, Sun, Upload, X } from 'lucide-react';
 import { codes, pack, percentage, PAGE_SIZE, type Swatch, type Page } from './colors';
 import type { Request, Response } from './protocol';
 import { exportPalette, type ExportFormat } from './export';
@@ -51,6 +51,23 @@ export default function App() {
   const dragDepth=useRef(0);
   const drag=useRef<{id:number;x:number;y:number;px:number;py:number}|null>(null);
   const [panning,setPanning]=useState(false);
+  const [mobileSection,setMobileSection]=useState<'image'|'colors'|'saved'>('image');
+  const touches=useRef(new Map<number,{x:number;y:number}>());
+  const pinch=useRef<{distance:number;scale:number;centerX:number;centerY:number;panX:number;panY:number}|null>(null);
+  const gesture=useRef(false);
+  const imageSection=useRef<HTMLElement>(null);
+  const inspectorSection=useRef<HTMLElement>(null);
+  const paletteSection=useRef<HTMLElement>(null);
+  function goTo(section:'image'|'colors'|'saved'){
+    setMobileSection(section);
+    if(section==='saved')setTab('favorites');
+    else if(section==='colors'&&tab==='favorites')setTab('dominant');
+    const target=section==='image'?imageSection.current:paletteSection.current;
+    target?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  }
+  function showInspector(){
+    inspectorSection.current?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
+  }
 
   const notify=useCallback((message:string,code='')=>{
     setNotice(message);setCopied(code);
@@ -66,7 +83,7 @@ export default function App() {
   const reset=useCallback(()=>{
     generation.current++;lookupId.current++;worker.current?.terminate();worker.current=null;
     if(canvas.current){canvas.current.width=1;canvas.current.height=1;}
-    setMeta(null);setBusy(false);setProgress(0);setError('');setDominant([]);setPage(emptyPage);setTotal(0);setSelected(null);setHover(null);setPoint(null);setZoom(null);setPan({x:0,y:0});setTab('dominant');drag.current=null;setPanning(false);
+    setMeta(null);setBusy(false);setProgress(0);setError('');setDominant([]);setPage(emptyPage);setTotal(0);setSelected(null);setHover(null);setPoint(null);setZoom(null);setPan({x:0,y:0});setTab('dominant');setMobileSection('image');drag.current=null;touches.current.clear();pinch.current=null;gesture.current=false;setPanning(false);
   },[]);
   const load=useCallback(async(file:File)=>{
     if(!mime.test(file.type)&&!allowed.test(file.name)){notify('Formato no compatible. Usa PNG, JPG, WEBP o GIF.');return;}
@@ -193,20 +210,53 @@ export default function App() {
   }
   function onPointerDown(e:ReactPointerEvent<HTMLDivElement>){
     if(!meta||e.button!==0&&e.button!==1)return;
+    if(e.pointerType==='touch'){
+      touches.current.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      e.currentTarget.setPointerCapture(e.pointerId);
+      if(touches.current.size>=2){
+        const [a,b]=Array.from(touches.current.values());
+        const rect=viewport.current!.getBoundingClientRect();
+        pinch.current={distance:Math.max(1,Math.hypot(a.x-b.x,a.y-b.y)),scale,centerX:(a.x+b.x)/2-rect.left-rect.width/2,centerY:(a.y+b.y)/2-rect.top-rect.height/2,panX:pan.x,panY:pan.y};
+        gesture.current=true;drag.current=null;setPanning(true);setHover(null);return;
+      }
+    }
     if(tool==='hand'||e.button===1){
       e.preventDefault();drag.current={id:e.pointerId,x:e.clientX,y:e.clientY,px:pan.x,py:pan.y};e.currentTarget.setPointerCapture(e.pointerId);setPanning(true);setHover(null);
     }else{const s=fromPointer(e);if(s)setHover(s);}
   }
   function onPointerMove(e:ReactPointerEvent<HTMLDivElement>){
+    if(e.pointerType==='touch'&&touches.current.has(e.pointerId)){
+      touches.current.set(e.pointerId,{x:e.clientX,y:e.clientY});
+      if(gesture.current){
+        if(pinch.current&&touches.current.size>=2){
+          const [a,b]=Array.from(touches.current.values()),p=pinch.current;
+          const rect=viewport.current!.getBoundingClientRect();
+          const next=clamp(p.scale*Math.hypot(a.x-b.x,a.y-b.y)/p.distance,minZoom,32);
+          const cx=(a.x+b.x)/2-rect.left-rect.width/2,cy=(a.y+b.y)/2-rect.top-rect.height/2;
+          setZoom(next);setPan({x:cx-(p.centerX-p.panX)*next/p.scale,y:cy-(p.centerY-p.panY)*next/p.scale});
+        }
+        return;
+      }
+    }
     if(drag.current?.id===e.pointerId){
       const d=drag.current;setPan({x:d.px+e.clientX-d.x,y:d.py+e.clientY-d.y});return;
     }
     if(tool==='picker')setHover(fromPointer(e));
   }
   function endPointer(e:ReactPointerEvent<HTMLDivElement>,cancel=false){
+    if(e.pointerType==='touch'){
+      touches.current.delete(e.pointerId);
+      if(gesture.current){
+        pinch.current=null;
+        if(!touches.current.size){gesture.current=false;setPanning(false);}
+        if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);
+        return;
+      }
+    }
     if(drag.current?.id===e.pointerId){drag.current=null;setPanning(false);if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);return;}
-    if(!cancel&&tool==='picker'&&e.button===0){const s=fromPointer(e);if(s){setPoint({x:s.x,y:s.y});selectColor({key:s.key});setHover(e.pointerType==='touch'?null:s);}}
+    if(!cancel&&tool==='picker'&&e.button===0){const s=fromPointer(e);if(s){setPoint({x:s.x,y:s.y});selectColor({key:s.key});setHover(s);}}
     if(cancel)setHover(null);
+    if(e.pointerType==='touch'&&e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);
   }
   function keyboardPixel(e:ReactKeyboardEvent<HTMLDivElement>){
     if(!meta||tool!=='picker'||e.target!==e.currentTarget)return;
@@ -234,7 +284,7 @@ export default function App() {
     <div className="app-shell" onDragEnter={e=>{if(Array.from(e.dataTransfer.types).includes('Files')){e.preventDefault();dragDepth.current++;setDragOver(true);}}} onDragOver={e=>{e.preventDefault();e.dataTransfer.dropEffect='copy';}} onDragLeave={e=>{e.preventDefault();dragDepth.current=Math.max(0,dragDepth.current-1);if(!dragDepth.current)setDragOver(false);}} onDrop={e=>{e.preventDefault();dragDepth.current=0;setDragOver(false);const file=e.dataTransfer.files[0];if(file)void load(file);}}>
       <input ref={fileInput} type="file" accept=".png,.jpg,.jpeg,.webp,.gif,image/png,image/jpeg,image/webp,image/gif" className="sr-only" tabIndex={-1} aria-label="Abrir imagen" onChange={e=>{const f=e.target.files?.[0];e.target.value='';if(f)void load(f);}} />
       <header className="topbar">
-        <div className="brand"><img src={import.meta.env.BASE_URL+'favicon.svg'} alt="" width="31" height="31"/><span>Chroma<span className="brand-light">Drop</span></span><span className="version">1.0</span></div>
+        <div className="brand"><img src={import.meta.env.BASE_URL+'favicon.svg'} alt="" width="31" height="31"/><span>Chroma<span className="brand-light">Drop</span></span></div>
         <div className="header-center"><span className="workspace-label">ESTUDIO DE COLOR</span><span className="header-divider"/><span className="truncate">{meta?meta.name:'Sin imagen'}</span></div>
         <div className="header-actions">
           <button className="icon-btn theme-btn" title={theme==='dark'?'Modo claro':'Modo oscuro'} aria-label={theme==='dark'?'Activar modo claro':'Activar modo oscuro'} onClick={()=>setTheme(theme==='dark'?'light':'dark')}>{theme==='dark'?<Sun size={18}/>:<Moon size={18}/>}</button>
@@ -257,30 +307,38 @@ export default function App() {
           </section>
           <div className="sidebar-bottom"><h2 className="eyebrow">Atajos</h2>{shortcuts.map(([key,label])=><div className="shortcut" key={key}><span>{label}</span><kbd>{key}</kbd></div>)}<p className="privacy"><ShieldCheck size={15}/> Privado por diseño</p></div>
         </aside>
-        <section className="canvas-panel" aria-label="Visor de imagen">
-          <div className="canvas-toolbar"><div className="flex items-center gap-2 min-w-0"><span className="canvas-dot"/><span className="truncate">{meta?meta.name:'Lienzo'}</span></div><span className="muted toolbar-hint">{tool==='picker'?'Seleccionar píxel':'Desplazar imagen'}</span></div>
-          <div ref={viewport} className={'viewport '+(meta?'has-image ':'')+(panning?'panning ':tool==='hand'?'hand-mode ':'picker-mode ')} tabIndex={meta?0:-1} aria-label="Lienzo. Usa las flechas y Enter para seleccionar un píxel." onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endPointer} onPointerCancel={e=>endPointer(e,true)} onLostPointerCapture={()=>{drag.current=null;setPanning(false);}} onPointerLeave={()=>{if(!drag.current)setHover(null);}} onKeyDown={keyboardPixel}>
-            {!meta&&<div className="empty-state"><div className="empty-symbol"><ImagePlus size={30} strokeWidth={1.5}/></div><h1>Tu imagen, en color.</h1><p>Arrastra una imagen aquí para descubrir<br className="desktop-break"/> todos los colores que contiene.</p><button className="primary-btn" onClick={()=>fileInput.current?.click()}><Plus size={16}/> Seleccionar archivo</button><span className="formats">PNG · JPG · WEBP · GIF</span><div className="paste-hint"><kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>V</kbd><span>para pegar una imagen</span></div></div>}
+        <section ref={imageSection} className="canvas-panel" aria-label="Visor de imagen">
+          <div className="canvas-toolbar"><div className="flex items-center gap-2 min-w-0"><span className="canvas-dot"/><span className="truncate">{meta?meta.name:'Lienzo'}</span></div><span className="muted toolbar-hint">{tool==='picker'?'Seleccionar píxel':'Desplazar imagen'}</span>{meta&&<button className="icon-btn mobile-close" onClick={reset} title="Cerrar imagen" aria-label="Cerrar imagen"><X size={18}/></button>}</div>
+          <div ref={viewport} className={'viewport '+(meta?'has-image ':'')+(panning?'panning ':tool==='hand'?'hand-mode ':'picker-mode ')} tabIndex={meta?0:-1} aria-label="Lienzo. Usa las flechas y Enter para seleccionar un píxel." onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={endPointer} onPointerCancel={e=>endPointer(e,true)} onLostPointerCapture={()=>{drag.current=null;setPanning(false);}} onPointerLeave={e=>{if(e.pointerType!=='touch'&&!drag.current)setHover(null);}} onKeyDown={keyboardPixel}>
+            {!meta&&<div className="empty-state"><div className="empty-symbol"><ImagePlus size={30} strokeWidth={1.5}/></div><h1>Extrae colores de una imagen</h1><p><span className="desktop-instruction">Arrastra, pega o abre una imagen para ver su paleta.</span><span className="mobile-instruction">Elige una foto de tu dispositivo. Obtendrás su paleta automáticamente.</span></p><button className="primary-btn" onClick={()=>fileInput.current?.click()}><Plus size={16}/> Elegir imagen</button><span className="formats">PNG · JPG · WEBP · GIF</span><div className="paste-hint"><kbd>Ctrl</kbd> / <kbd>⌘</kbd> + <kbd>V</kbd><span>para pegar una imagen</span></div></div>}
             <div className={'image-plane checker '+(!meta?'hidden':'')} style={{width:(meta?.width??1)*scale,height:(meta?.height??1)*scale,transform:'translate(-50%, -50%) translate('+pan.x+'px, '+pan.y+'px)'}}>
               <canvas ref={canvas} width={1} height={1} className="source-canvas"/>
               {point&&meta&&<span className="pixel-marker" style={{left:(point.x+.5)*scale,top:(point.y+.5)*scale}}/>}
             </div>
-            {hover&&tool==='picker'&&meta&&<div className="loupe" style={{left:clamp(hover.left+18,5,Math.max(5,bounds.width-134)),top:clamp(hover.top+18,5,Math.max(5,bounds.height-155))}} aria-hidden="true"><div className="loupe-grid checker">{hover.cells.map((key,i)=><div key={i} style={key<0?undefined:swatchStyle(key)} className={i===40?'center-cell':''}/>)}</div><div className="loupe-code"><span className="mini-swatch" style={swatchStyle(hover.key)}/>{codes(hover.key).HEX}</div></div>}
+            {hover&&tool==='picker'&&meta&&<div className="loupe" style={{left:clamp(hover.left+18,5,Math.max(5,bounds.width-134)),top:clamp(hover.top-150,5,Math.max(5,bounds.height-155))}} aria-hidden="true"><div className="loupe-grid checker">{hover.cells.map((key,i)=><div key={i} style={key<0?undefined:swatchStyle(key)} className={i===40?'center-cell':''}/>)}</div><div className="loupe-code"><span className="mini-swatch" style={swatchStyle(hover.key)}/>{codes(hover.key).HEX}</div></div>}
             {busy&&<div className="progress-card" role="status"><LoaderCircle size={16} className="spin"/><div><strong>{progress<90?'Analizando píxeles':'Organizando colores'}</strong><div className="progress-track"><div style={{width:Math.max(5,progress)+'%'}}/></div></div><span>{progress}%</span></div>}
             {error&&<div className="error-card" role="alert"><span>{error}</span><button className="icon-btn" aria-label="Cerrar aviso" onClick={()=>setError('')}><X size={15}/></button></div>}
           </div>
           <div className="canvas-footer"><span className="coordinate">{hover?'X '+hover.x+'   Y '+hover.y:point?'X '+point.x+'   Y '+point.y:'X —   Y —'}</span><div className="zoom-controls"><button className="icon-btn" disabled={!meta} onClick={()=>adjustZoom(.8)} aria-label="Reducir zoom"><Minus size={16}/></button><button className="zoom-value" disabled={!meta} onClick={fitImage} title="Encajar imagen">{Math.round(scale*1000)/10}% <ChevronDown size={12}/></button><button className="icon-btn" disabled={!meta} onClick={()=>adjustZoom(1.25)} aria-label="Aumentar zoom"><Plus size={16}/></button><span className="small-divider"/><button className="icon-btn" disabled={!meta} onClick={fitImage} aria-label="Encajar imagen"><Maximize size={16}/></button></div><span className="muted footer-size">{meta?meta.width+' × '+meta.height:'— × —'}</span></div>
         </section>
+        {meta&&<section className="mobile-selection" aria-label="Color seleccionado">
+          <div className="mobile-gesture-hint">{tool==='picker'?'Toca o desliza un dedo para elegir un píxel.':'Arrastra para mover la imagen.'} Pellizca para ampliar.</div>
+          {selected&&selectedCodes?<div className="mobile-selected-row">
+            <button className="mobile-color-detail" onClick={showInspector} aria-label="Ver todos los códigos del color"><span className="color-chip checker"><span style={swatchStyle(selected.key)}/></span><span><strong>{selectedCodes.HEX}</strong><small>Ver códigos de color</small></span><ChevronDown size={16}/></button>
+            <button className="icon-btn" onClick={()=>void copy(selectedCodes.HEX)} aria-label="Copiar HEX" title="Copiar HEX">{copied===selectedCodes.HEX?<Check size={19}/>:<Copy size={19}/>}</button>
+            <button className={'icon-btn '+(favorites.includes(selected.key)?'is-favorite':'')} onClick={()=>toggleFavorite(selected.key)} aria-label={favorites.includes(selected.key)?'Quitar favorito':'Guardar favorito'} aria-pressed={favorites.includes(selected.key)}><Star size={20} fill={favorites.includes(selected.key)?'currentColor':'none'}/></button>
+          </div>:<p className="note muted">Selecciona un color en la imagen o en la paleta.</p>}
+        </section>}
         <aside className="colors-panel" aria-label="Colores extraídos">
-          <section className="inspector"><div className="section-heading"><h2>Inspector</h2><span className="muted tiny">RGBA / sRGB</span></div>
+          <section ref={inspectorSection} className="inspector"><div className="section-heading"><h2>Color seleccionado</h2><span className="muted tiny">RGBA / sRGB</span></div>
             {selected&&selectedCodes?<><div className="selected-row"><div className="selected-swatch checker"><div style={swatchStyle(selected.key)}/></div><div className="selected-info"><strong>{selectedCodes.HEX}</strong><span>{percentage(selected.count,total)} {selected.count!==undefined?(selected.grouped?'del grupo':'de la imagen'):''}</span></div><button className={'icon-btn favorite-btn '+(favorites.includes(selected.key)?'is-favorite':'')} title={favorites.includes(selected.key)?'Quitar favorito':'Guardar favorito'} aria-label={favorites.includes(selected.key)?'Quitar favorito':'Guardar favorito'} aria-pressed={favorites.includes(selected.key)} onClick={()=>toggleFavorite(selected.key)}><Star size={19} fill={favorites.includes(selected.key)?'currentColor':'none'}/></button></div>
             <div className="code-table">{Object.entries(selectedCodes).map(([label,value])=><button key={label} className="code-row" onClick={()=>void copy(value)} title={'Copiar '+label} aria-label={'Copiar '+label+' '+value}><span className="code-label">{label}</span><code>{value}</code>{copied===value?<Check size={14} className="accent"/>:<Copy size={14}/>}</button>)}</div></>:<div className="inspector-empty"><div className="unselected checker"/><div><strong>Ningún color seleccionado</strong><p>Usa el gotero o elige un color de la paleta.</p></div></div>}
           </section>
-          <section className="palette-panel"><div className="section-heading"><h2>Paleta</h2><span className="muted tiny">{number(page.total)} únicos</span></div>
+          <section ref={paletteSection} className="palette-panel"><div className="section-heading"><h2>Paleta de colores</h2><span className="muted tiny">{number(page.total)} únicos</span></div>
             <div className="tabs" role="group" aria-label="Tipo de paleta">
-              <button aria-pressed={tab==='dominant'} className={tab==='dominant'?'active':''} onClick={()=>setTab('dominant')}>Dominantes</button>
-              <button aria-pressed={tab==='all'} className={tab==='all'?'active':''} onClick={()=>setTab('all')}>Todos</button>
-              <button aria-pressed={tab==='favorites'} className={tab==='favorites'?'active':''} onClick={()=>setTab('favorites')}><Star size={13}/> <span>Guardados</span>{favorites.length>0&&<small>{favorites.length}</small>}</button>
+              <button aria-pressed={tab==='dominant'} className={tab==='dominant'?'active':''} onClick={()=>{setTab('dominant');setMobileSection('colors');}}>Dominantes</button>
+              <button aria-pressed={tab==='all'} className={tab==='all'?'active':''} onClick={()=>{setTab('all');setMobileSection('colors');}}>Todos</button>
+              <button aria-pressed={tab==='favorites'} className={tab==='favorites'?'active':''} onClick={()=>{setTab('favorites');setMobileSection('saved');}}><Star size={13}/> <span>Guardados</span>{favorites.length>0&&<small>{favorites.length}</small>}</button>
             </div>
             <div className="palette-content">
               {items.length>0?<>
@@ -294,6 +352,12 @@ export default function App() {
           <section className="export-panel"><div className="section-heading"><h2><ArrowDownToLine size={15}/> Exportar</h2><span className="muted tiny">{tab==='all'?'Página actual':tab==='favorites'?'Guardados':'Dominantes'}</span></div><div className="export-buttons">{(['PNG','JSON','CSS'] as const).map(format=><button key={format} className="secondary-btn" disabled={!items.length||exporting} onClick={()=>void doExport(format)}>{format}<ArrowDownToLine size={13}/></button>)}</div></section>
         </aside>
       </main>
+      <nav className="mobile-nav" aria-label="Navegación rápida">
+        <button aria-pressed={mobileSection==='image'} onClick={()=>goTo('image')}><ImageIcon size={20}/><span>Imagen</span></button>
+        <button aria-pressed={mobileSection==='colors'} onClick={()=>goTo('colors')}><Palette size={20}/><span>Colores</span></button>
+        <button aria-pressed={mobileSection==='saved'} onClick={()=>goTo('saved')}><Star size={20}/><span>Favoritos</span></button>
+        <button onClick={()=>fileInput.current?.click()}><ImagePlus size={20}/><span>Abrir</span></button>
+      </nav>
       <footer className="statusbar"><div><span className={'status-dot '+(busy?'working':'')}/>{busy?'Procesando':error?'Error de análisis':'Procesamiento local'}</div><div className="status-right"><ShieldCheck size={13}/> Tus imágenes no salen de tu dispositivo.</div></footer>
       {dragOver&&<div className="drop-overlay"><div><ImagePlus size={40} strokeWidth={1.4}/><strong>Suelta tu imagen</strong><span>Se analizará en tu dispositivo</span></div></div>}
       {notice&&<div className="toast" role="status">{copied?<Check size={17}/>:<span className="status-dot"/>}<span>{notice}</span><button className="icon-btn" aria-label="Cerrar notificación" onClick={()=>setNotice('')}><X size={14}/></button></div>}
