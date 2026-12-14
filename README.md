@@ -39,7 +39,7 @@ El manual se organiza en guías orientadas a tareas, explicación del sistema y 
 
 ## Presentación
 
-ChromaDrop es una aplicación web para diseñadores, desarrolladores y cualquier persona que necesite identificar los colores de una imagen. No requiere cuenta ni backend. La pantalla de bienvenida permite elegir un archivo o recuperar los favoritos; el editor aparece al abrir una imagen.
+ChromaDrop es una aplicación web para diseñadores, desarrolladores y cualquier persona que necesite identificar los colores de una imagen. No requiere cuenta ni backend. La pantalla de bienvenida permite elegir un archivo o recuperar los favoritos; al abrir una imagen puedes elegir entre el modo básico y el experto.
 
 **Requisitos de uso:** un navegador moderno con Canvas, Web Workers, OffscreenCanvas y createImageBitmap. No es necesario instalar la aplicación.
 
@@ -50,6 +50,7 @@ ChromaDrop es una aplicación web para diseñadores, desarrolladores y cualquier
 | Importación | PNG, JPG, JPEG, WEBP y GIF; selector, arrastre o pegado desde el portapapeles. |
 | Dominantes | Hasta 12 grupos de colores similares, ordenados por presencia. |
 | Colores únicos | Histograma RGBA a resolución original, 60 muestras por página, ordenadas por frecuencia. |
+| Modos | Básico: cuadrícula de todos los colores únicos, paginación y copia HEX. Experto: editor completo con todas las herramientas. |
 | Inspector | HEX, RGB, RGBA y HSL; copia individual y porcentaje de presencia. |
 | Gotero | Selección por píxel con lupa de 9 × 9, coordenadas y marcador. |
 | Visor | Zoom, desplazamiento, ajuste al lienzo, tamaño real y gesto de pellizco. |
@@ -62,7 +63,7 @@ ChromaDrop es una aplicación web para diseñadores, desarrolladores y cualquier
 
 ### 1. Abrir una imagen
 
-Desde la bienvenida, pulsa **Abrir imagen** y elige un archivo. En ordenador también puedes arrastrar una imagen o pegarla con Ctrl/Cmd + V. El editor aparece después de decodificar el archivo; el análisis continúa en segundo plano y muestra su progreso.
+Desde la bienvenida, pulsa **Abrir imagen** y elige un archivo. En ordenador también puedes arrastrar una imagen o pegarla con Ctrl/Cmd + V. Después de decodificar el archivo, elige **Modo básico** (cuadrícula de todos los colores únicos, copia HEX, favoritos y exportación de la página) o **Modo experto** (editor completo). El análisis continúa en segundo plano. Puedes cambiar de modo desde la cabecera sin volver a cargar la imagen.
 
 ### 2. Explorar la paleta
 

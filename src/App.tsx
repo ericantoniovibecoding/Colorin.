@@ -1,10 +1,11 @@
 import { useState, useRef, useEffect, useCallback, type PointerEvent as ReactPointerEvent, type KeyboardEvent as ReactKeyboardEvent } from 'react';
-import { ArrowDownToLine, ArrowLeft, ArrowRight, Check, ChevronDown, Copy, Crosshair, Hand, ImagePlus, Image as ImageIcon, LoaderCircle, Maximize, Minus, Moon, Palette, Pipette, Plus, ShieldCheck, Star, Sun, Trash2, Upload, X } from 'lucide-react';
+import { ArrowDownToLine, ArrowLeft, ArrowRight, Check, ChevronDown, Copy, Crosshair, Hand, ImagePlus, Image as ImageIcon, LoaderCircle, LayoutGrid, Maximize, Minus, Moon, Palette, Pipette, Plus, ShieldCheck, SlidersHorizontal, Star, Sun, Trash2, Upload, X } from 'lucide-react';
 import { codes, pack, percentage, PAGE_SIZE, type Swatch, type Page } from './colors';
 import type { Request, Response } from './protocol';
 import { exportPalette, type ExportFormat } from './export';
 
 type Tab = 'dominant'|'all'|'favorites';
+type Mode = 'choose'|'basic'|'expert';
 type Tool = 'picker'|'hand';
 type Meta = { name:string; width:number; height:number; size:number; animated:boolean };
 type Sample = { key:number; x:number; y:number; cells:number[]; left:number; top:number };
@@ -22,6 +23,9 @@ export default function App() {
   const [theme,setTheme]=useState(initialTheme);
   const [favorites,setFavorites]=useState(savedColors);
   const [meta,setMeta]=useState<Meta|null>(null);
+  const [mode,setMode]=useState<Mode>('choose');
+  const modeHeading=useRef<HTMLHeadingElement>(null);
+  const basicHeading=useRef<HTMLHeadingElement>(null);
   const [busy,setBusy]=useState(false);
   const [progress,setProgress]=useState(0);
   const [error,setError]=useState('');
@@ -83,14 +87,14 @@ export default function App() {
   useEffect(()=>()=>{generation.current++;worker.current?.terminate();if(timer.current)clearTimeout(timer.current);},[]);
   useEffect(()=>setPageInput(String(page.index+1)),[page.index]);
   useEffect(()=>{
-    if(meta){hadImage.current=true;viewport.current?.focus({preventScroll:true});}
+    if(meta){hadImage.current=true;if(mode==='expert')viewport.current?.focus({preventScroll:true});else if(mode==='basic')basicHeading.current?.focus({preventScroll:true});else modeHeading.current?.focus({preventScroll:true});window.scrollTo(0,0);}
     else if(hadImage.current){hadImage.current=false;welcomeHeading.current?.focus({preventScroll:true});window.scrollTo(0,0);}
-  },[meta]);
+  },[meta,mode]);
 
   const reset=useCallback(()=>{
     generation.current++;lookupId.current++;worker.current?.terminate();worker.current=null;
     if(canvas.current){canvas.current.width=1;canvas.current.height=1;}
-    setMeta(null);setBusy(false);setProgress(0);setError('');setDominant([]);setPage(emptyPage);setTotal(0);setSelected(null);setHover(null);setPoint(null);setZoom(null);setPan({x:0,y:0});setTab('dominant');setTool('picker');setShowSaved(false);setMobileSection('image');drag.current=null;touches.current.clear();pinch.current=null;gesture.current=false;setPanning(false);
+    setMeta(null);setMode('choose');setBusy(false);setProgress(0);setError('');setDominant([]);setPage(emptyPage);setTotal(0);setSelected(null);setHover(null);setPoint(null);setZoom(null);setPan({x:0,y:0});setTab('dominant');setTool('picker');setShowSaved(false);setMobileSection('image');drag.current=null;touches.current.clear();pinch.current=null;gesture.current=false;setPanning(false);
   },[]);
   const load=useCallback(async(file:File)=>{
     if(!mime.test(file.type)&&!allowed.test(file.name)){notify('Formato no compatible. Usa PNG, JPG, WEBP o GIF.');return;}
@@ -152,7 +156,7 @@ export default function App() {
   const changeTool=useCallback((next:Tool)=>{setTool(next);setHover(null);},[]);
   useEffect(()=>{
     const keyboard=(e:KeyboardEvent)=>{
-      if(!meta)return;
+      if(!meta||mode!=='expert')return;
       if(e.target instanceof HTMLElement&&(e.target.matches('input,textarea,select')||e.target.isContentEditable))return;
       if(e.ctrlKey||e.metaKey||e.altKey)return;
       switch(e.key.toLowerCase()){
@@ -167,7 +171,7 @@ export default function App() {
       e.preventDefault();
     };
     window.addEventListener('keydown',keyboard);return()=>window.removeEventListener('keydown',keyboard);
-  },[changeTool,fitImage,adjustZoom,meta]);
+  },[changeTool,fitImage,adjustZoom,meta,mode]);
 
   useEffect(()=>{
     const el=viewport.current;
@@ -287,23 +291,23 @@ export default function App() {
     catch(e){notify(e instanceof Error?e.message:'Error al exportar.');}
     finally{setExporting(false);}
   }
+  function enterMode(next:Mode){setMode(next);setHover(null);}
   const swatchStyle=(key:number)=>({backgroundColor:codes(key).RGBA});
   const shortcuts=[['I','Gotero'],['H','Desplazar'],['F','Encajar'],['+ / −','Zoom']];
   return (
-    <div className={'app-shell '+(!meta?'welcome-shell':'editor-shell')} onDragEnter={e=>{if(Array.from(e.dataTransfer.types).includes('Files')){e.preventDefault();dragDepth.current++;setDragOver(true);}}} onDragOver={e=>{e.preventDefault();e.dataTransfer.dropEffect='copy';}} onDragLeave={e=>{e.preventDefault();dragDepth.current=Math.max(0,dragDepth.current-1);if(!dragDepth.current)setDragOver(false);}} onDrop={e=>{e.preventDefault();dragDepth.current=0;setDragOver(false);const file=e.dataTransfer.files[0];if(file)void load(file);}}>
+    <div className={'app-shell '+(!meta?'welcome-shell':mode==='expert'?'editor-shell':'simple-shell')} onDragEnter={e=>{if(Array.from(e.dataTransfer.types).includes('Files')){e.preventDefault();dragDepth.current++;setDragOver(true);}}} onDragOver={e=>{e.preventDefault();e.dataTransfer.dropEffect='copy';}} onDragLeave={e=>{e.preventDefault();dragDepth.current=Math.max(0,dragDepth.current-1);if(!dragDepth.current)setDragOver(false);}} onDrop={e=>{e.preventDefault();dragDepth.current=0;setDragOver(false);const file=e.dataTransfer.files[0];if(file)void load(file);}}>
       <input ref={fileInput} type="file" accept=".png,.jpg,.jpeg,.webp,.gif,image/png,image/jpeg,image/webp,image/gif" className="sr-only" tabIndex={-1} aria-label="Abrir imagen" onChange={e=>{const f=e.target.files?.[0];e.target.value='';if(f)void load(f);}} />
       <header className="topbar">
         <div className="brand"><img src={import.meta.env.BASE_URL+'logo.svg'} alt="" width="31" height="31"/><span>Chroma<span className="brand-light">Drop</span></span></div>
-        <div className="header-center" hidden={!meta}><span className="workspace-label">ESTUDIO DE COLOR</span><span className="header-divider"/><span className="truncate">{meta?meta.name:'Sin imagen'}</span></div>
+        <div className="header-center" hidden={!meta}><span className="workspace-label">{mode==='basic'?'MODO BÁSICO':mode==='expert'?'MODO EXPERTO':'ESTUDIO DE COLOR'}</span><span className="header-divider"/><span className="truncate">{meta?meta.name:'Sin imagen'}</span></div>
         <div className="header-actions">
           <button className="icon-btn theme-btn" title={theme==='dark'?'Modo claro':'Modo oscuro'} aria-label={theme==='dark'?'Activar modo claro':'Activar modo oscuro'} onClick={()=>setTheme(theme==='dark'?'light':'dark')}>{theme==='dark'?<Sun size={18}/>:<Moon size={18}/>}</button>
-          {meta&&<><button className="delete-btn" title="Eliminar imagen actual" aria-label="Eliminar imagen actual" onClick={reset}><Trash2 size={17}/><span>Eliminar imagen</span></button><button className="primary-btn" aria-label="Abrir imagen" onClick={()=>fileInput.current?.click()}><Upload size={15}/><span>Abrir imagen</span></button></>}
+          {meta&&<>{mode!=='choose'&&<button className="secondary-btn mode-switch" onClick={()=>enterMode(mode==='basic'?'expert':'basic')} title={mode==='basic'?'Cambiar a modo experto':'Cambiar a modo básico'} aria-label={mode==='basic'?'Cambiar a modo experto':'Cambiar a modo básico'}>{mode==='basic'?<SlidersHorizontal size={17}/>:<LayoutGrid size={17}/>}<span>{mode==='basic'?'Experto':'Básico'}</span></button>}<button className="delete-btn" title="Eliminar imagen actual" aria-label="Eliminar imagen actual" onClick={reset}><Trash2 size={17}/><span>Eliminar imagen</span></button><button className="primary-btn" aria-label="Abrir imagen" onClick={()=>fileInput.current?.click()}><Upload size={15}/><span>Abrir imagen</span></button></>}
           {!meta&&<a className="welcome-doc-link" href="https://github.com/ericantoniovibecoding/chromadrop#guía-de-uso" target="_blank" rel="noreferrer">Guía de uso <ArrowRight size={14}/></a>}
         </div>
       </header>
       {!meta&&<main className="welcome-main" aria-labelledby="welcome-title">
         <div className="welcome-content">
-          <img className="welcome-logo" src={import.meta.env.BASE_URL+'logo.svg'} width="64" height="64" alt=""/>
           <p className="welcome-kicker">CHROMADROP / EXTRACTOR DE COLORES</p>
           <h1 id="welcome-title" ref={welcomeHeading} tabIndex={-1}>Encuentra el color<br className="welcome-break"/> exacto de una imagen.</h1>
           <p className="welcome-description">Abre una imagen, descubre su paleta y selecciona cualquier píxel. Todo en tu navegador, sin subir archivos a Internet.</p>
@@ -331,8 +335,38 @@ export default function App() {
           </section>
         </div>
       </main>}
-      {/* Keep the canvas mounted while decoding; hidden editor has no focusable UI. */}
-      <main className="workspace" hidden={!meta}>
+      {meta&&mode==='choose'&&<main className="mode-main" aria-labelledby="mode-title">
+        <div className="mode-content">
+          <div className="mode-file"><ImageIcon size={16}/><span className="truncate">{meta.name}</span><span className="muted">{meta.width} × {meta.height}</span></div>
+          <h1 id="mode-title" ref={modeHeading} tabIndex={-1}>¿Cómo quieres trabajar?</h1>
+          <p className="muted">Elige un modo. Puedes cambiarlo después sin volver a cargar la imagen.</p>
+          <div className="mode-options">
+            <button className="mode-option" onClick={()=>enterMode('basic')}><LayoutGrid size={25}/><strong>Modo básico</strong><span>Todos los colores de la imagen en una cuadrícula. Copia códigos HEX con un toque.</span><span className="mode-action">Ver colores <ArrowRight size={16}/></span></button>
+            <button className="mode-option" onClick={()=>enterMode('expert')}><SlidersHorizontal size={25}/><strong>Modo experto</strong><span>Editor completo con gotero, lupa, zoom, códigos de color y herramientas avanzadas.</span><span className="mode-action">Abrir editor <ArrowRight size={16}/></span></button>
+          </div>
+          {busy&&<p className="mode-progress" role="status"><LoaderCircle size={16} className="spin"/> Analizando colores… {progress}%</p>}
+          {error&&<p className="simple-error" role="alert">{error}</p>}
+        </div>
+      </main>}
+      {meta&&mode==='basic'&&<main className="basic-main" aria-labelledby="basic-title">
+        <div className="basic-content">
+          <div className="basic-heading"><div><p className="welcome-kicker">MODO BÁSICO</p><h1 id="basic-title" ref={basicHeading} tabIndex={-1}>Colores de la imagen</h1><p className="muted basic-file"><ImageIcon size={15}/><span className="truncate">{meta.name}</span> · {meta.width} × {meta.height}</p></div><div className="basic-count"><strong>{number(page.total)}</strong><span>colores únicos</span></div></div>
+          <div className="basic-toolbar"><p className="muted">Pulsa un color para copiar su código HEX.</p><div className="basic-exports"><span>Exportar página:</span>{(['PNG','JSON','CSS'] as const).map(format=><button className="secondary-btn" key={format} disabled={!page.items.length||exporting} onClick={()=>void doExport(format,'all')}>{format}<ArrowDownToLine size={13}/></button>)}</div></div>
+          {busy&&<div className="basic-state" role="status"><LoaderCircle size={23} className="spin"/><strong>Analizando imagen… {progress}%</strong></div>}
+          {error&&<p className="simple-error" role="alert">{error}</p>}
+          {!busy&&!error&&!page.items.length&&<p className="basic-state">No se encontraron colores.</p>}
+          <div className="basic-grid">{page.items.map(c=><div key={c.key} className="basic-color">
+            <button className="basic-copy" onClick={()=>void copy(codes(c.key).HEX)} aria-label={'Copiar '+codes(c.key).HEX}>
+              <span className="basic-swatch checker"><span style={swatchStyle(c.key)}/></span>
+              <span className="basic-code"><code>{codes(c.key).HEX}</code>{copied===codes(c.key).HEX?<Check size={16}/>:<Copy size={16}/>}</span>
+            </button>
+            <div className="basic-color-footer"><span>{percentage(c.count,total)}</span><button className={'icon-btn '+(favorites.includes(c.key)?'is-favorite':'')} aria-label={(favorites.includes(c.key)?'Quitar favorito ':'Guardar favorito ')+codes(c.key).HEX} aria-pressed={favorites.includes(c.key)} onClick={()=>toggleFavorite(c.key)}><Star size={16} fill={favorites.includes(c.key)?'currentColor':'none'}/></button></div>
+          </div>)}</div>
+          {page.total>0&&<form className="pagination basic-pagination" onSubmit={e=>{e.preventDefault();const n=Number(pageInput);if(Number.isInteger(n)&&n>=1&&n<=pageCount)requestPage(n-1);else setPageInput(String(page.index+1));}}><button type="button" className="secondary-btn" disabled={page.index===0} onClick={()=>requestPage(page.index-1)}><ArrowLeft size={16}/> Anterior</button><label className="page-number"><input type="number" min={1} max={pageCount} value={pageInput} aria-label="Número de página" onChange={e=>setPageInput(e.target.value)}/><span>/ {number(pageCount)}</span></label><button type="button" className="secondary-btn" disabled={page.index>=pageCount-1} onClick={()=>requestPage(page.index+1)}>Siguiente <ArrowRight size={16}/></button></form>}
+        </div>
+      </main>}
+      {/* Keep the canvas mounted while decoding and switching modes. */}
+      <main className="workspace" hidden={!meta||mode!=='expert'}>
         <aside className="tools-panel">
           <section className="tool-section"><h2 className="eyebrow">Herramientas</h2>
             <button className={'tool-btn '+(tool==='picker'?'active':'')} title="Gotero (I)" aria-label="Gotero" aria-pressed={tool==='picker'} onClick={()=>changeTool('picker')}><Pipette size={17}/><span>Gotero</span><kbd>I</kbd></button>
@@ -392,7 +426,7 @@ export default function App() {
           <section className="export-panel"><div className="section-heading"><h2><ArrowDownToLine size={15}/> Exportar</h2><span className="muted tiny">{tab==='all'?'Página actual':tab==='favorites'?'Guardados':'Dominantes'}</span></div><div className="export-buttons">{(['PNG','JSON','CSS'] as const).map(format=><button key={format} className="secondary-btn" disabled={!items.length||exporting} onClick={()=>void doExport(format)}>{format}<ArrowDownToLine size={13}/></button>)}</div></section>
         </aside>
       </main>
-      <nav className="mobile-nav" hidden={!meta} aria-label="Navegación rápida">
+      <nav className="mobile-nav" hidden={!meta||mode!=='expert'} aria-label="Navegación rápida">
         <button aria-pressed={mobileSection==='image'} onClick={()=>goTo('image')}><ImageIcon size={20}/><span>Imagen</span></button>
         <button aria-pressed={mobileSection==='colors'} onClick={()=>goTo('colors')}><Palette size={20}/><span>Colores</span></button>
         <button aria-pressed={mobileSection==='saved'} onClick={()=>goTo('saved')}><Star size={20}/><span>Favoritos</span></button>

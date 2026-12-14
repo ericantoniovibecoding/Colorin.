@@ -13,6 +13,8 @@ test('welcome, real pixel analysis, favorite persistence and reset', async ({ pa
     return c.toDataURL('image/png').split(',')[1];
   });
   await page.locator('input[type=file]').setInputFiles({name:'colors.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+  await expect(page.locator('#mode-title')).toBeVisible();
+  await page.getByRole('button',{name:/Modo experto/}).click();
   await expect(page.locator('.workspace')).toBeVisible();
   await expect(page.locator('.palette-panel .section-heading')).toContainText('2 únicos');
   await expect(page.locator('.selected-info strong')).toHaveText('#FF0000');
@@ -58,4 +60,33 @@ test('SVG favicon resolves from the built page and decodes', async ({page}) => {
     return {width:img.naturalWidth,height:img.naturalHeight};
   },url);
   expect(decoded).toEqual({width:64,height:64});
+});
+
+test('basic mode lists exact colors, preserves image when switching, and resets', async ({page})=>{
+  await page.goto('/');
+  await expect(page.locator('.welcome-logo')).toHaveCount(0);
+  const png=await page.evaluate(()=>{
+    const c=document.createElement('canvas');c.width=3;c.height=1;
+    const ctx=c.getContext('2d')!;ctx.fillStyle='#ff0000';ctx.fillRect(0,0,2,1);ctx.fillStyle='#0000ff';ctx.fillRect(2,0,1,1);
+    return c.toDataURL('image/png').split(',')[1];
+  });
+  await page.locator('input[type=file]').setInputFiles({name:'basic.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
+  await expect(page.locator('#mode-title')).toBeVisible();
+  await expect(page.locator('.workspace')).toBeHidden();
+  await page.getByRole('button',{name:/Modo básico/}).click();
+  await expect(page.locator('.basic-color')).toHaveCount(2);
+  await expect(page.locator('.basic-grid')).toContainText('#FF0000');
+  await expect(page.locator('.basic-grid')).toContainText('66.67%');
+  await page.getByRole('button',{name:'Guardar favorito #FF0000'}).click();
+  await expect(page.getByRole('button',{name:'Quitar favorito #FF0000'})).toHaveAttribute('aria-pressed','true');
+  await page.getByRole('button',{name:'Cambiar a modo experto'}).click();
+  await expect(page.locator('.workspace')).toBeVisible();
+  await expect(page.locator('.palette-panel .section-heading')).toContainText('2 únicos');
+  await page.getByRole('button',{name:'Cambiar a modo básico'}).click();
+  await expect(page.locator('.basic-color')).toHaveCount(2);
+  await expect(page.getByRole('button',{name:'Quitar favorito #FF0000'})).toBeVisible();
+  await page.getByRole('button',{name:'Eliminar imagen actual',exact:true}).click();
+  await expect(page.locator('#welcome-title')).toBeVisible();
+  await expect(page.locator('.basic-main')).toHaveCount(0);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
 });
