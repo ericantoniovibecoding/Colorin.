@@ -340,3 +340,12 @@ kbd { font-size:10px;line-height:17px;min-width:19px;text-align:center;padding:0
   .welcome-content h1 { font-size:27px; }
 }
 @media(max-height:700px) and (min-width:761px) { .welcome-main{padding:24px;} .welcome-logo{width:50px;height:50px;margin-bottom:11px;} .welcome-description{margin-bottom:18px;} .welcome-features{margin:17px 0;} }
+
+/* Seamless welcome header: same surface as the full-screen home. */
+.welcome-shell .topbar { background:var(--bg);border-bottom:0;padding:0 24px; }
+.welcome-shell .header-actions { align-items:center;gap:12px; }
+.welcome-shell .welcome-doc-link { align-items:center;justify-content:center; }
+@media(max-width:760px) {
+  .welcome-shell .topbar { padding:0 14px; }
+  .welcome-shell .header-actions { gap:8px; }
+}
