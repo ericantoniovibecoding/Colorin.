@@ -1,9 +1,10 @@
 import {test,expect} from '@playwright/test';
 
-test('documentation navigation, search, theme, code and reduced motion',async({page,context})=>{
+test('documentation navigation, search, dark-only theme, code and reduced motion',async({page,context})=>{
   const errors:string[]=[];
   page.on('pageerror',e=>errors.push(e.message));
-  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.emulateMedia({reducedMotion:'reduce',colorScheme:'light'});
+  await page.addInitScript(()=>localStorage.setItem('chromadrop.theme',JSON.stringify('light')));
   await page.goto('/');
   const motion=await page.locator('.welcome-content').evaluate(el=>parseFloat(getComputedStyle(el).animationDuration));
   expect(motion).toBeLessThan(.01);
@@ -21,10 +22,9 @@ test('documentation navigation, search, theme, code and reduced motion',async({p
   await expect(page.getByText('No se encontraron coincidencias.')).toBeVisible();
   await page.getByRole('button',{name:'Limpiar búsqueda'}).click();
   const html=page.locator('html');
-  const before=await html.getAttribute('data-theme');
-  await page.locator('.doc-header .theme-btn').click();
-  const next=before==='dark'?'light':'dark';
-  await expect(html).toHaveAttribute('data-theme',next);
+  await expect(html).toHaveAttribute('data-theme','dark');
+  expect(await html.evaluate(el=>getComputedStyle(el).colorScheme)).toBe('dark');
+  await expect(page.locator('.theme-btn')).toHaveCount(0);
   if(await page.getByRole('button',{name:'Menú de documentación'}).isVisible()){
     await page.getByRole('button',{name:'Menú de documentación'}).click();
     await expect(page.locator('#doc-mobile-nav')).toBeVisible();
@@ -42,7 +42,9 @@ test('documentation navigation, search, theme, code and reduced motion',async({p
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBe(true);
   await page.locator('.doc-header').getByRole('link',{name:'Volver a ChromaDrop',exact:true}).click();
   await expect(page.locator('#welcome-title')).toBeVisible();
-  await expect(page.locator('html')).toHaveAttribute('data-theme',next);
+  await expect(page.locator('html')).toHaveAttribute('data-theme','dark');
+  expect(await page.locator('html').evaluate(el=>getComputedStyle(el).colorScheme)).toBe('dark');
+  await expect(page.locator('.theme-btn')).toHaveCount(0);
   expect(errors).toEqual([]);
 });
 
@@ -51,8 +53,6 @@ test('capture real basic and expert views for the manual',async({page},info)=>{
   await page.setViewportSize({width:1200,height:760});
   await page.emulateMedia({reducedMotion:'reduce',colorScheme:'dark'});
   await page.goto('/');
-  await page.evaluate(()=>localStorage.setItem('chromadrop.theme',JSON.stringify('dark')));
-  await page.reload();
   const png=await page.evaluate(()=>{
     const c=document.createElement('canvas');c.width=640;c.height=400;
     const ctx=c.getContext('2d')!;

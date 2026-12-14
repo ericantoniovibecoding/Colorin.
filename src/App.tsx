@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback, type PointerEvent as ReactPointerEvent, type KeyboardEvent as ReactKeyboardEvent } from 'react';
-import { ArrowDownToLine, ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, Copy, Crosshair, Hand, ImagePlus, Image as ImageIcon, LoaderCircle, LayoutGrid, Maximize, Minus, Moon, Palette, Pipette, Plus, ShieldCheck, SlidersHorizontal, Star, Sun, Trash2, Upload, X } from 'lucide-react';
+import { ArrowDownToLine, ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, Copy, Crosshair, Hand, ImagePlus, Image as ImageIcon, LoaderCircle, LayoutGrid, Maximize, Minus, Palette, Pipette, Plus, ShieldCheck, SlidersHorizontal, Star, Trash2, Upload, X } from 'lucide-react';
 import { codes, pack, percentage, PAGE_SIZE, type Swatch, type Page } from './colors';
 import type { Request, Response } from './protocol';
 import { exportPalette, type ExportFormat } from './export';
@@ -17,10 +17,8 @@ const mime=/^image\/(png|jpeg|jpg|webp|gif)$/i;
 const scopes:Record<Tab,string>={dominant:'dominantes',all:'pagina',favorites:'favoritos'};
 function readStorage<T,>(key:string,fallback:T):T { try { const s=localStorage.getItem(key); return s?JSON.parse(s) as T:fallback; } catch { return fallback; } }
 function savedColors():number[] { const v=readStorage<unknown>('chromadrop.favorites',[]); return Array.isArray(v)?[...new Set(v.filter((x):x is number=>typeof x==='number'&&Number.isInteger(x)&&x>=0&&x<=0xffffffff))]:[]; }
-function initialTheme(): 'dark'|'light' { const value=readStorage<unknown>('chromadrop.theme',null); return value==='dark'||value==='light'?value:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'; }
 
 export default function App() {
-  const [theme,setTheme]=useState(initialTheme);
   const [favorites,setFavorites]=useState(savedColors);
   const [meta,setMeta]=useState<Meta|null>(null);
   const [mode,setMode]=useState<Mode>('choose');
@@ -81,7 +79,6 @@ export default function App() {
     if(timer.current) clearTimeout(timer.current);
     timer.current=setTimeout(()=>{setNotice('');setCopied('');},2300);
   },[]);
-  useEffect(()=>{document.documentElement.dataset.theme=theme;try{localStorage.setItem('chromadrop.theme',JSON.stringify(theme));}catch{/* storage can be disabled */}},[theme]);
   useEffect(()=>{try{localStorage.setItem('chromadrop.favorites',JSON.stringify(favorites));}catch{notify('No se pudieron guardar los favoritos en este navegador.');}},[favorites,notify]);
   useEffect(()=>{const el=viewport.current;if(!el)return;const ro=new ResizeObserver(([entry])=>setBounds({width:entry.contentRect.width,height:entry.contentRect.height}));ro.observe(el);return()=>ro.disconnect();},[]);
   useEffect(()=>()=>{generation.current++;worker.current?.terminate();if(timer.current)clearTimeout(timer.current);},[]);
@@ -301,7 +298,6 @@ export default function App() {
         <div className="brand"><img src={import.meta.env.BASE_URL+'logo.svg'} alt="" width="31" height="31"/><span>Chroma<span className="brand-light">Drop</span></span></div>
         <div className="header-center" hidden={!meta}><span className="workspace-label">{mode==='basic'?'MODO BÁSICO':mode==='expert'?'MODO EXPERTO':'ESTUDIO DE COLOR'}</span><span className="header-divider"/><span className="truncate">{meta?meta.name:'Sin imagen'}</span></div>
         <div className="header-actions">
-          <button className="icon-btn theme-btn" title={theme==='dark'?'Modo claro':'Modo oscuro'} aria-label={theme==='dark'?'Activar modo claro':'Activar modo oscuro'} onClick={()=>setTheme(theme==='dark'?'light':'dark')}>{theme==='dark'?<Sun size={18}/>:<Moon size={18}/>}</button>
           {meta&&<>{mode!=='choose'&&<button className="secondary-btn mode-switch" onClick={()=>enterMode(mode==='basic'?'expert':'basic')} title={mode==='basic'?'Cambiar a modo experto':'Cambiar a modo básico'} aria-label={mode==='basic'?'Cambiar a modo experto':'Cambiar a modo básico'}>{mode==='basic'?<SlidersHorizontal size={17}/>:<LayoutGrid size={17}/>}<span>{mode==='basic'?'Experto':'Básico'}</span></button>}<button className="delete-btn" title="Eliminar imagen actual" aria-label="Eliminar imagen actual" onClick={reset}><Trash2 size={17}/><span>Eliminar imagen</span></button><button className="primary-btn" aria-label="Abrir imagen" onClick={()=>fileInput.current?.click()}><Upload size={15}/><span>Abrir imagen</span></button></>}
           <a className={'welcome-doc-link '+(meta?'editor-doc-link':'')} href={import.meta.env.BASE_URL+'docs/'} target={meta?'_blank':undefined} rel={meta?'noopener noreferrer':undefined} aria-label="Documentación" title={meta?'Abrir documentación en otra pestaña':'Documentación'}><BookOpen size={17}/><span>Documentación</span></a>
         </div>

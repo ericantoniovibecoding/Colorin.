@@ -22,7 +22,7 @@
 - **Modo básico:** todos los colores RGBA únicos, cuadrícula paginada, copia HEX, porcentajes y favoritos.
 - **Modo experto:** visor, gotero, lupa de 9 × 9, zoom, desplazamiento, dominantes y códigos HEX, RGB, RGBA y HSL.
 - Exporta paletas en PNG, JSON y CSS (la página actual en la vista de todos los colores).
-- Favoritos persistentes, temas claro y oscuro, diseño responsive y animaciones CSS respetando el movimiento reducido.
+- Favoritos persistentes, modo oscuro permanente, diseño responsive y animaciones CSS respetando el movimiento reducido.
 - Procesamiento local mediante Canvas y Web Workers, sin cuentas ni backend.
 
 ## Manual oficial
@@ -69,7 +69,7 @@ src/App.tsx               Aplicación y estado
 src/analyze.worker.ts     Histograma y paginación
 src/colors.ts             Algoritmos y conversiones
 src/export.ts             Descargas
-src/styles.css            Temas, interfaz y animaciones
+src/styles.css            Tema oscuro, interfaz y animaciones
 src/docs/                 Manual, búsqueda y estilos
 docs/index.html           Segunda entrada de Vite
 tests/                    Pruebas unitarias y de navegador
