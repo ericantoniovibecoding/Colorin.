@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="ChromaDrop">
+  <defs><clipPath id="drop"><path d="M32 6C25 16 11 29 11 40a21 21 0 0 0 42 0C53 29 39 16 32 6Z"/></clipPath></defs>
+  <rect x="1" y="1" width="62" height="62" rx="14" fill="#22282A"/>
+  <g clip-path="url(#drop)">
+    <path d="M0 0H32V32H0Z" fill="#F2B793"/>
+    <path d="M32 0H64V32H32Z" fill="#D6E7AD"/>
+    <path d="M0 32H32V64H0Z" fill="#83A7C9"/>
+    <path d="M32 32H64V64H32Z" fill="#ABA0D4"/>
+    <path d="M32 6V60M11 32H53" stroke="#22282A" stroke-width="1.7"/>
+  </g>
+  <path d="M32 6C25 16 11 29 11 40a21 21 0 0 0 42 0C53 29 39 16 32 6Z" fill="none" stroke="#F1F4EB" stroke-opacity=".55" stroke-width="1.1"/>
+</svg>
