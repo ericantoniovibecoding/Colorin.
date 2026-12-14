@@ -1,1 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#22282A"/><defs><clipPath id="d"><path d="M16 3C12 9 5 15 5 21a11 11 0 0 0 22 0C27 15 20 9 16 3Z"/></clipPath></defs><g clip-path="url(#d)"><path fill="#F2B793" d="M0 0h16v16H0z"/><path fill="#D6E7AD" d="M16 0h16v16H16z"/><path fill="#83A7C9" d="M0 16h16v16H0z"/><path fill="#ABA0D4" d="M16 16h16v16H16z"/><path d="M16 3v29M5 16h22" stroke="#22282A" stroke-width="1"/></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <title>ChromaDrop</title>
+  <rect width="64" height="64" rx="14" fill="#22282A"/>
+  <path d="M32 6C25 16 15 26 12 33H32Z" fill="#F2B793"/>
+  <path d="M32 6C39 16 49 26 52 33H32Z" fill="#D6E7AD"/>
+  <path d="M12 33C6 50 19 59 32 59V33Z" fill="#83A7C9"/>
+  <path d="M52 33C58 50 45 59 32 59V33Z" fill="#ABA0D4"/>
+  <path d="M32 6V59M12 33H52" stroke="#22282A" stroke-width="1.8"/>
+</svg>

@@ -40,3 +40,22 @@ test('welcome, real pixel analysis, favorite persistence and reset', async ({ pa
   expect(await page.evaluate(()=>document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   expect(errors).toEqual([]);
 });
+
+test('SVG favicon resolves from the built page and decodes', async ({page}) => {
+  await page.goto('/');
+  const link=page.locator('head link[rel="icon"]');
+  await expect(link).toHaveAttribute('type','image/svg+xml');
+  await expect(link).toHaveAttribute('sizes','any');
+  const href=await link.getAttribute('href');
+  expect(href).toBeTruthy();
+  expect(new URL(href!,'https://example.test/chromadrop/').pathname).toBe('/chromadrop/chromadrop-icon.svg');
+  const url=new URL(href!,page.url()).href;
+  const response=await page.request.get(url);
+  expect(response.ok()).toBe(true);
+  expect(response.headers()['content-type']).toContain('image/svg+xml');
+  const decoded=await page.evaluate(async src=>{
+    const img=new Image();img.src=src;await img.decode();
+    return {width:img.naturalWidth,height:img.naturalHeight};
+  },url);
+  expect(decoded).toEqual({width:64,height:64});
+});
