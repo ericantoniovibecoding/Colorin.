@@ -144,6 +144,14 @@ export default function App() {
     window.addEventListener('keydown',keyboard);return()=>window.removeEventListener('keydown',keyboard);
   },[changeTool,fitImage,adjustZoom]);
 
+  useEffect(()=>{
+    const el=viewport.current;
+    if(!el||!meta)return;
+    const onWheel=(e:WheelEvent)=>{e.preventDefault();adjustZoom(e.deltaY<0?1.12:1/1.12);};
+    el.addEventListener('wheel',onWheel,{passive:false});
+    return()=>el.removeEventListener('wheel',onWheel);
+  },[meta,adjustZoom]);
+
   function selectColor(c:Swatch){
     setSelected(c);
     const id=++lookupId.current;
@@ -210,8 +218,8 @@ export default function App() {
     setHover(s);
     if(e.key==='Enter'||e.key===' '){setPoint({x:s.x,y:s.y});selectColor({key:s.key});}
   }
-  const favoriteItems=favorites.map(key=>({key}));
-  const items=tab==='dominant'?dominant:tab==='all'?page.items:favoriteItems;
+  const favoriteItems:Swatch[]=favorites.map(key=>({key}));
+  const items:Swatch[]=tab==='dominant'?dominant:tab==='all'?page.items:favoriteItems;
   const pageCount=Math.max(1,Math.ceil(page.total/PAGE_SIZE));
   const selectedCodes=selected?codes(selected.key):null;
   async function doExport(format:ExportFormat){
@@ -236,9 +244,9 @@ export default function App() {
       <main className="workspace">
         <aside className="tools-panel">
           <section className="tool-section"><h2 className="eyebrow">Herramientas</h2>
-            <button className={'tool-btn '+(tool==='picker'?'active':'')} aria-pressed={tool==='picker'} onClick={()=>changeTool('picker')}><Pipette size={17}/><span>Gotero</span><kbd>I</kbd></button>
-            <button className={'tool-btn '+(tool==='hand'?'active':'')} aria-pressed={tool==='hand'} onClick={()=>changeTool('hand')}><Hand size={17}/><span>Desplazar</span><kbd>H</kbd></button>
-            <button className="tool-btn" disabled={!meta} onClick={fitImage}><Maximize size={17}/><span>Encajar</span><kbd>F</kbd></button>
+            <button className={'tool-btn '+(tool==='picker'?'active':'')} title="Gotero (I)" aria-label="Gotero" aria-pressed={tool==='picker'} onClick={()=>changeTool('picker')}><Pipette size={17}/><span>Gotero</span><kbd>I</kbd></button>
+            <button className={'tool-btn '+(tool==='hand'?'active':'')} title="Desplazar (H)" aria-label="Desplazar imagen" aria-pressed={tool==='hand'} onClick={()=>changeTool('hand')}><Hand size={17}/><span>Desplazar</span><kbd>H</kbd></button>
+            <button className="tool-btn" title="Encajar (F)" aria-label="Encajar imagen" disabled={!meta} onClick={fitImage}><Maximize size={17}/><span>Encajar</span><kbd>F</kbd></button>
           </section>
           <section className="tool-section view-tools"><h2 className="eyebrow">Vista</h2>
             <div className="side-zoom"><button className="icon-btn" disabled={!meta} aria-label="Reducir zoom" onClick={()=>adjustZoom(.8)}><Minus size={16}/></button><span>{Math.round(scale*1000)/10}%</span><button className="icon-btn" disabled={!meta} aria-label="Aumentar zoom" onClick={()=>adjustZoom(1.25)}><Plus size={16}/></button></div>
