@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback, type PointerEvent as ReactPointerEvent, type KeyboardEvent as ReactKeyboardEvent } from 'react';
-import { ArrowDownToLine, ArrowLeft, ArrowRight, BookOpen, Check, ChevronDown, Copy, Crosshair, Hand, ImagePlus, Image as ImageIcon, LoaderCircle, LayoutGrid, Maximize, Minus, Palette, Pipette, Plus, ShieldCheck, SlidersHorizontal, Star, Trash2, Upload, X } from 'lucide-react';
+import { ArrowDownToLine, ArrowLeft, ArrowRight, Check, ChevronDown, Copy, Crosshair, Hand, ImagePlus, Image as ImageIcon, LoaderCircle, LayoutGrid, Maximize, Minus, Palette, Pipette, Plus, ShieldCheck, SlidersHorizontal, Star, Trash2, Upload, X } from 'lucide-react';
 import { codes, pack, percentage, PAGE_SIZE, type Swatch, type Page } from './colors';
 import type { Request, Response } from './protocol';
 import { exportPalette, type ExportFormat } from './export';
@@ -299,7 +299,6 @@ export default function App() {
         <div className="header-center" hidden={!meta}><span className="workspace-label">{mode==='basic'?'MODO BÁSICO':mode==='expert'?'MODO EXPERTO':'ESTUDIO DE COLOR'}</span><span className="header-divider"/><span className="truncate">{meta?meta.name:'Sin imagen'}</span></div>
         <div className="header-actions">
           {meta&&<>{mode!=='choose'&&<button className="secondary-btn mode-switch" onClick={()=>enterMode(mode==='basic'?'expert':'basic')} title={mode==='basic'?'Cambiar a modo experto':'Cambiar a modo básico'} aria-label={mode==='basic'?'Cambiar a modo experto':'Cambiar a modo básico'}>{mode==='basic'?<SlidersHorizontal size={17}/>:<LayoutGrid size={17}/>}<span>{mode==='basic'?'Experto':'Básico'}</span></button>}<button className="delete-btn" title="Eliminar imagen actual" aria-label="Eliminar imagen actual" onClick={reset}><Trash2 size={17}/><span>Eliminar imagen</span></button><button className="primary-btn" aria-label="Abrir imagen" onClick={()=>fileInput.current?.click()}><Upload size={15}/><span>Abrir imagen</span></button></>}
-          <a className={'welcome-doc-link '+(meta?'editor-doc-link':'')} href={import.meta.env.BASE_URL+'docs/'} target={meta?'_blank':undefined} rel={meta?'noopener noreferrer':undefined} aria-label="Documentación" title={meta?'Abrir documentación en otra pestaña':'Documentación'}><BookOpen size={17}/><span>Documentación</span></a>
         </div>
       </header>
       {!meta&&<main className="welcome-main" aria-labelledby="welcome-title">
