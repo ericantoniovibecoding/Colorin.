@@ -1,43 +1,45 @@
-<div align="center">
-  <img src="public/logo.svg" alt="Colorín" width="82" height="82">
-
 # Colorín
 
-**Extrae, inspecciona y exporta los colores de tus imágenes, directamente en tu navegador.**
+[**Abrir el extractor de colores**](https://ericantoniovibecoding.github.io/chromadrop/) · [Informar de un problema](https://github.com/ericantoniovibecoding/chromadrop/issues)
 
-[Aplicación web](https://ericantoniovibecoding.github.io/chromadrop/) · [Reportar un problema](https://github.com/ericantoniovibecoding/chromadrop/issues)
+Colorín extrae los colores de una imagen en el navegador. Los archivos se procesan en tu dispositivo y no necesitas una cuenta.
 
-[![Build and deploy](https://github.com/ericantoniovibecoding/chromadrop/actions/workflows/pages.yml/badge.svg)](https://github.com/ericantoniovibecoding/chromadrop/actions/workflows/pages.yml)
-[![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
-[![React](https://img.shields.io/badge/React-20232A?logo=react&logoColor=61DAFB)](https://react.dev/)
-[![Vite](https://img.shields.io/badge/Vite-646CFF?logo=vite&logoColor=white)](https://vite.dev/)
-[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-0F172A?logo=tailwindcss&logoColor=06B6D4)](https://tailwindcss.com/)
-[![Playwright](https://img.shields.io/badge/Playwright-2EAD33?logo=playwright&logoColor=white)](https://playwright.dev/)
+## Cómo usarlo
 
-</div>
+1. En **Extractor de colores**, pulsa **Examinar...**, elige una imagen y pulsa **Extraer colores**. También puedes arrastrar una imagen a la página o pegarla con **Ctrl + V** o **⌘ + V**.
+2. Elige un modo. Puedes cambiarlo sin volver a abrir el archivo.
+3. Pulsa **Copiar** para obtener el código HEX o **Guardar** para añadir un color a tus favoritos.
 
-## Características
+| Modo | Qué puedes hacer |
+| --- | --- |
+| Básico | Recorrer la cuadrícula de colores únicos, consultar sus porcentajes y pulsar una muestra para copiar el HEX. |
+| Experto | Usar el gotero y la lupa de 9 × 9 píxeles, consultar la tabla HEX y RGB y desplegar «Ver códigos de color» para copiar también RGBA y HSL. |
 
-- Importa PNG, JPG, JPEG, WebP y GIF desde archivos, arrastre o portapapeles.
-- **Modo básico:** todos los colores RGBA únicos, cuadrícula paginada, copia HEX, porcentajes y favoritos.
-- **Modo experto:** visor, gotero, lupa de 9 × 9, zoom, desplazamiento, dominantes y códigos HEX, RGB, RGBA y HSL.
-- Exporta paletas en PNG, JSON y CSS (la página actual en la vista de todos los colores).
-- Favoritos persistentes e interfaz clásica de fondo blanco, sin animaciones. En el móvil la paleta queda debajo del visor.
-- Procesamiento local mediante Canvas y Web Workers, sin cuentas ni backend.
+En el móvil, la tabla aparece debajo de la imagen. En **Opciones** puedes activar la lupa, mostrar porcentajes en la tabla y elegir qué modo abrir por defecto. Selecciona **Preguntar siempre** para elegir al abrir cada imagen.
 
-## Uso
+## Imágenes, favoritos y exportación
 
-Pulsa **Examinar...**, elige una imagen y pulsa **Extraer colores**. También puedes arrastrar o pegar una imagen. Por defecto, Colorín te preguntará si prefieres el modo básico o el experto. En **Opciones** puedes fijar un modo de inicio, activar la lupa y mostrar los porcentajes en la tabla.
+- Se admiten PNG, JPG, JPEG, WebP y GIF. En los archivos animados se analiza una imagen fija.
+- Los favoritos se guardan en este navegador. Puedes consultarlos desde la portada sin abrir una imagen.
+- Puedes exportar los colores dominantes, tus favoritos o la página actual de colores en **PNG**, **JSON** o **CSS**.
+- El análisis usa Canvas y un Web Worker en sRGB. La interpretación de los píxeles transparentes puede variar según el navegador.
 
-En el editor, selecciona una muestra para ver sus códigos o pulsa **Copiar** para copiar el HEX. **Guardar** añade ese color a los favoritos de este navegador. Cambia de modo sin volver a cargar la imagen.
+## Atajos del editor
 
-- **I** activa el gotero y **H** permite desplazar la imagen.
-- **F** encaja la imagen en el visor. **+** y **−** cambian el zoom. Pulsa el porcentaje para volver al tamaño real.
-- Con el foco en el visor y el gotero activo, mueve la selección con las flechas y confirma con **Intro** o la barra espaciadora.
+| Tecla | Acción |
+| --- | --- |
+| I | Activar el gotero |
+| H | Desplazar la imagen |
+| F | Encajar la imagen en el visor |
+| + o − | Ampliar o reducir |
+| Flechas | Mover el gotero con el foco en el visor |
+| Intro o espacio | Seleccionar el píxel |
+
+Pulsa el porcentaje del zoom para volver al tamaño real.
 
 ## Instalación local
 
-Requisitos: Node.js 22 o superior, npm y Git.
+Necesitas Node.js 22 o superior, npm y Git.
 
 ```bash
 git clone https://github.com/ericantoniovibecoding/chromadrop.git
@@ -46,7 +48,7 @@ npm install
 npm run dev
 ```
 
-La aplicación está en la raíz del servidor de Vite.
+Abre la dirección local que muestra Vite en la terminal.
 
 ## Validación y compilación
 
@@ -74,9 +76,7 @@ tests/                    Pruebas unitarias y de navegador
 .github/workflows/        Integración y despliegue
 ```
 
-GitHub Actions comprueba el código, construye la aplicación, ejecuta las pruebas y publica dist/ en Pages. El workflow utiliza caché de descargas npm y Chromium. En Settings → Pages, Source debe ser GitHub Actions.
-
-Las imágenes se analizan localmente en sRGB mediante Canvas; los valores de transparencia pueden variar respecto al archivo original por la decodificación del navegador. Los formatos animados se analizan como una imagen fija.
+GitHub Actions compila la aplicación y ejecuta las pruebas. Cuando pasan en `main`, publica el contenido de `dist/` en GitHub Pages.
 
 ## Contribuir
 

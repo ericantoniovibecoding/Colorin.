@@ -68,7 +68,8 @@ test('SVG favicon resolves from the built page and decodes', async ({page}) => {
 
 test('basic mode lists exact colors, preserves image when switching, and resets', async ({page})=>{
   await page.goto('/');
-  await expect(page.locator('.brand')).toHaveCount(1);
+  await expect(page.locator('.welcome-main .brand')).toHaveCount(0);
+  await expect(page.locator('#welcome-title')).toHaveText('Extractor de colores');
   await page.getByRole('button',{name:'Opciones'}).click();
   await page.getByLabel('Al abrir una imagen').selectOption('choose');
   await page.reload();

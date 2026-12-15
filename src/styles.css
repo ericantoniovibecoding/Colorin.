@@ -249,22 +249,17 @@ details p {
   margin: 0 auto 6vh;
 }
 .welcome-content h1 {
-  line-height: 0;
-}
-.welcome-content .brand {
-  font-size: clamp(34px, 6vw, 43px);
-  letter-spacing: -2px;
-}
-.description {
-  font-size: 17px;
-  margin: 17px 0 0;
+  font-family: Verdana, Arial, sans-serif;
+  font-size: clamp(21px, 4vw, 25px);
+  letter-spacing: -0.035em;
 }
 .welcome-drop {
-  margin: 32px auto 0;
+  --control: max(32px, var(--action));
+  margin: 23px auto 0;
   display: flex;
   justify-content: center;
-  align-items: center;
-  gap: 14px;
+  align-items: stretch;
+  gap: 10px;
   max-width: 492px;
 }
 .file-picker {
@@ -273,7 +268,6 @@ details p {
   position: relative;
   min-width: 0;
   flex: 1;
-  gap: 4px;
   cursor: pointer;
 }
 .file-field {
@@ -284,14 +278,25 @@ details p {
   overflow: hidden;
   text-overflow: ellipsis;
   text-align: left;
+  padding-inline: 9px;
+  line-height: calc(var(--control) - 6px);
+  border-right: 0;
+}
+.file-field:not([title]) {
+  color: #595959;
+  font-size: 12px;
+}
+.welcome-drop > button {
+  font-weight: bold;
+  padding-inline: 14px;
 }
 .welcome-content nav {
-  margin: 22px 0 0;
+  margin: 18px 0 0;
   justify-content: center;
-  font-size: 14px;
 }
 .welcome-privacy {
-  margin: 19px 0 0;
+  margin: 12px 0 0;
+  color: #555;
 }
 .panel {
   margin: 22px auto;
@@ -785,23 +790,16 @@ td code {
   }
 }
 @media (max-width: 530px) {
-  .description {
-    font-size: 15px;
-  }
   .welcome-drop {
+    --control: 42px;
     flex-direction: column;
-    gap: 10px;
-    margin-top: 25px;
+    gap: 9px;
+    margin-top: 20px;
     max-width: 370px;
   }
   .file-picker {
     width: 100%;
-  }
-  .file-field {
-    line-height: calc(var(--control) - 6px);
-  }
-  .welcome-drop > button {
-    padding-inline: 22px;
+    flex: none;
   }
   .welcome-privacy {
     margin-top: 11px;

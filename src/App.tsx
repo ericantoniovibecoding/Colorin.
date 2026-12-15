@@ -741,9 +741,8 @@ export default function App() {
         <main className="welcome-main" aria-labelledby="welcome-title">
           <div className="welcome-content">
             <h1 id="welcome-title" ref={welcomeHeading} tabIndex={-1}>
-              {brand}
+              Extractor de colores
             </h1>
-            <p className="description">Extrae los colores de una imagen.</p>
             <form
               className="welcome-drop"
               onSubmit={(e) => {
@@ -771,7 +770,7 @@ export default function App() {
                   }}
                 />
                 <span id="filename" className="file-field" title={pending?.name} aria-live="polite">
-                  {pending?.name}
+                  {pending?.name ?? 'Arrastra o pega una imagen'}
                 </span>
                 <span className="browse">Examinar...</span>
               </label>
