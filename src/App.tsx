@@ -589,10 +589,8 @@ export default function App() {
   const ratio = meta ? clamp(meta.width / meta.height, 1, 2) : 4 / 3;
   const brand = (
     <span className="brand">
-      <img src={import.meta.env.BASE_URL + 'logo.svg'} width="24" height="24" alt="" />
-      <span>
-        Chroma<span className="blue">Drop</span>
-      </span>
+      <img src={import.meta.env.BASE_URL + 'logo.svg?v=colorin'} width="24" height="24" alt="" />
+      <span>Colorín</span>
     </span>
   );
   const position = hover ?? point;

@@ -1,7 +1,7 @@
 <div align="center">
-  <img src="public/logo.svg" alt="ChromaDrop" width="82" height="82">
+  <img src="public/logo.svg" alt="Colorín" width="82" height="82">
 
-# ChromaDrop
+# Colorín
 
 **Extrae, inspecciona y exporta los colores de tus imágenes, directamente en tu navegador.**
 
@@ -27,7 +27,7 @@
 
 ## Uso
 
-Pulsa **Examinar...**, elige una imagen y pulsa **Extraer colores**. También puedes arrastrar o pegar una imagen. Por defecto, ChromaDrop te preguntará si prefieres el modo básico o el experto. En **Opciones** puedes fijar un modo de inicio, activar la lupa y mostrar los porcentajes en la tabla.
+Pulsa **Examinar...**, elige una imagen y pulsa **Extraer colores**. También puedes arrastrar o pegar una imagen. Por defecto, Colorín te preguntará si prefieres el modo básico o el experto. En **Opciones** puedes fijar un modo de inicio, activar la lupa y mostrar los porcentajes en la tabla.
 
 En el editor, selecciona una muestra para ver sus códigos o pulsa **Copiar** para copiar el HEX. **Guardar** añade ese color a los favoritos de este navegador. Cambia de modo sin volver a cargar la imagen.
 

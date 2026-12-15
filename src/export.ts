@@ -8,7 +8,7 @@ export function download(blob:Blob,name:string) {
 }
 export async function exportPalette(items:Swatch[],format:ExportFormat,total:number,scope:string) {
   if (!items.length) throw Error('No hay colores para exportar.');
-  const name = 'chromadrop-'+scope;
+  const name = 'colorin-'+scope;
   if (format==='JSON') {
     const payload={scope,totalPixels:total||null,colors:items.map(c=>({...codes(c.key),count:c.count??null,percentage:c.count!==undefined&&total?c.count/total*100:null,grouped:!!c.grouped}))};
     download(new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),name+'.json'); return;
@@ -22,7 +22,7 @@ export async function exportPalette(items:Swatch[],format:ExportFormat,total:num
   const ctx=canvas.getContext('2d');
   if (!ctx) throw Error('Canvas no disponible.');
   ctx.fillStyle='#FFFFFF';ctx.fillRect(0,0,canvas.width,canvas.height);
-  ctx.fillStyle='#202327';ctx.font='bold 22px sans-serif';ctx.fillText('ChromaDrop',16,31);
+  ctx.fillStyle='#202327';ctx.font='bold 22px sans-serif';ctx.fillText('Colorín',16,31);
   ctx.font='12px monospace';ctx.fillStyle='#62666d';ctx.fillText(scope.toUpperCase()+' / '+items.length+' colores',16,51);
   items.forEach((c,i)=>{
     const x=16+(i%cols)*180,y=68+Math.floor(i/cols)*126;

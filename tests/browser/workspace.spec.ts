@@ -3,7 +3,7 @@ test('welcome, real pixel analysis, favorite persistence and reset', async ({ pa
   const errors:string[]=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto('/');
-  await expect(page).toHaveTitle('ChromaDrop — Extractor de colores');
+  await expect(page).toHaveTitle('Colorín — Extractor de colores');
   await expect(page.locator('#welcome-title')).toBeVisible();
   await expect(page.locator('.workspace')).toBeHidden();
   const png=await page.evaluate(()=>{
@@ -39,7 +39,7 @@ test('welcome, real pixel analysis, favorite persistence and reset', async ({ pa
   await expect(page.locator('.welcome-saved .inspector')).toContainText('rgb(255, 0, 0)');
   const download=page.waitForEvent('download');
   await page.locator('.welcome-saved .exports').getByRole('button',{name:'JSON'}).click();
-  expect((await download).suggestedFilename()).toBe('chromadrop-favoritos.json');
+  expect((await download).suggestedFilename()).toBe('colorin-favoritos.json');
   await page.reload();
   await page.getByRole('button',{name:/Favoritos/}).click();
   await expect(page.locator('.welcome-saved table')).toContainText('#FF0000');

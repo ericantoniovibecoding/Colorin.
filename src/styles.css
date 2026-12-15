@@ -202,16 +202,13 @@ details p {
   align-items: center;
   gap: 0.3em;
   font:
-    bold 26px/1 Arial,
+    bold 26px/1 Verdana, Arial,
     sans-serif;
   letter-spacing: -1.35px;
 }
 .brand img {
   width: 1em;
   height: 1em;
-}
-.blue {
-  color: #0000ed;
 }
 
 /* Inicio */

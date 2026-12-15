@@ -49,7 +49,7 @@ test('classic picker, color table, pagination, copy and exports', async ({ page,
     const download = page.waitForEvent('download');
     await page.locator('.exports').getByText(format, { exact: true }).click();
     const result = await download;
-    expect(result.suggestedFilename()).toBe('chromadrop-favoritos.' + format.toLowerCase());
+    expect(result.suggestedFilename()).toBe('colorin-favoritos.' + format.toLowerCase());
     const data = await readFile(await result.path());
     if (format === 'JSON') expect(JSON.parse(data.toString()).colors[0].HEX).toBe('#FFFFFF80');
     if (format === 'CSS') expect(data.toString()).toContain('--color-01: #FFFFFF80;');
