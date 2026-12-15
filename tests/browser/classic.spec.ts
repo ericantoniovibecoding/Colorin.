@@ -27,6 +27,7 @@ test('classic picker, color table, pagination, copy and exports', async ({ page,
   await (await chooser).setFiles(file);
   await expect(page.getByText(file.name, { exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'Extraer colores' }).click();
+  await page.getByRole('button', { name: 'Modo experto', exact: true }).click();
 
   const table = page.getByRole('table');
   await expect(table.getByRole('columnheader')).toHaveText(['Color', 'HEX', 'RGB', 'Acciones']);
@@ -75,6 +76,7 @@ test('paste, drag and drop, keyboard shortcuts and zoom', async ({ page }) => {
       },
       { type: event, data: file.buffer.toString('base64') }
     );
+    await page.getByRole('button', { name: 'Modo experto', exact: true }).click();
     await expect(page.getByRole('heading', { name: event + '.png' })).toBeVisible();
     await expect(page.locator('.selected-info strong')).toHaveText('#000000');
     await page.keyboard.press('h');

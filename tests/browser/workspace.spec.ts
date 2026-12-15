@@ -16,6 +16,7 @@ test('welcome, real pixel analysis, favorite persistence and reset', async ({ pa
   await expect(page.locator('#filename')).toHaveText('colors.png');
   await expect(page.locator('.workspace')).toBeHidden();
   await page.getByRole('button',{name:'Extraer colores'}).click();
+  await page.getByRole('button',{name:'Modo experto',exact:true}).click();
   await expect(page.locator('.workspace')).toBeVisible();
   await expect(page.locator('.palette-panel .section-heading')).toContainText('2 únicos');
   await expect(page.locator('.selected-info strong')).toHaveText('#FF0000');

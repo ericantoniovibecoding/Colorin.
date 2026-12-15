@@ -69,8 +69,8 @@ export default function App() {
   const [panel, setPanel] = useState<'options' | 'favorites' | null>(null);
   const [pending, setPending] = useState<File | null>(null);
   const [startMode, setStartMode] = useState<Mode>(() => {
-    const saved = readStorage<unknown>('chromadrop.startMode', 'expert');
-    return saved === 'basic' || saved === 'choose' ? saved : 'expert';
+    const saved = readStorage<unknown>('chromadrop.startMode', 'choose');
+    return saved === 'basic' || saved === 'expert' ? saved : 'choose';
   });
   const [showLoupe, setShowLoupe] = useState(true);
   const [percentages, setPercentages] = useState(false);

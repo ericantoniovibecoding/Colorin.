@@ -27,7 +27,7 @@
 
 ## Uso
 
-Pulsa **Examinar...**, elige una imagen y pulsa **Extraer colores**. También puedes arrastrar o pegar una imagen para analizarla directamente. En **Opciones** puedes elegir el modo de inicio, activar la lupa y mostrar los porcentajes en la tabla.
+Pulsa **Examinar...**, elige una imagen y pulsa **Extraer colores**. También puedes arrastrar o pegar una imagen. Por defecto, ChromaDrop te preguntará si prefieres el modo básico o el experto. En **Opciones** puedes fijar un modo de inicio, activar la lupa y mostrar los porcentajes en la tabla.
 
 En el editor, selecciona una muestra para ver sus códigos o pulsa **Copiar** para copiar el HEX. **Guardar** añade ese color a los favoritos de este navegador. Cambia de modo sin volver a cargar la imagen.
 
