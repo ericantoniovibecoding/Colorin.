@@ -1,9 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" shape-rendering="crispEdges">
   <title>ChromaDrop</title>
-  <rect width="64" height="64" rx="14" fill="#22282A"/>
-  <path d="M32 6C25 16 15 26 12 33H32Z" fill="#F2B793"/>
-  <path d="M32 6C39 16 49 26 52 33H32Z" fill="#D6E7AD"/>
-  <path d="M12 33C6 50 19 59 32 59V33Z" fill="#83A7C9"/>
-  <path d="M52 33C58 50 45 59 32 59V33Z" fill="#ABA0D4"/>
-  <path d="M32 6V59M12 33H52" stroke="#22282A" stroke-width="1.8"/>
+  <rect width="64" height="64" fill="white"/>
+  <path fill="#f00" d="M0 0h29v29H0z"/>
+  <path fill="#ffd500" d="M35 0h29v29H35z"/>
+  <path fill="#00f" d="M0 35h29v29H0z"/>
+  <path fill="#009800" d="M35 35h29v29H35z"/>
 </svg>

@@ -22,8 +22,18 @@
 - **Modo básico:** todos los colores RGBA únicos, cuadrícula paginada, copia HEX, porcentajes y favoritos.
 - **Modo experto:** visor, gotero, lupa de 9 × 9, zoom, desplazamiento, dominantes y códigos HEX, RGB, RGBA y HSL.
 - Exporta paletas en PNG, JSON y CSS (la página actual en la vista de todos los colores).
-- Favoritos persistentes, modo oscuro permanente, diseño responsive y animaciones CSS respetando el movimiento reducido.
+- Favoritos persistentes e interfaz clásica de fondo blanco, sin animaciones. En el móvil la paleta queda debajo del visor.
 - Procesamiento local mediante Canvas y Web Workers, sin cuentas ni backend.
+
+## Uso
+
+Pulsa **Examinar...**, elige una imagen y pulsa **Extraer colores**. También puedes arrastrar o pegar una imagen para analizarla directamente. En **Opciones** puedes elegir el modo de inicio, activar la lupa y mostrar los porcentajes en la tabla.
+
+En el editor, selecciona una muestra para ver sus códigos o pulsa **Copiar** para copiar el HEX. **Guardar** añade ese color a los favoritos de este navegador. Cambia de modo sin volver a cargar la imagen.
+
+- **I** activa el gotero y **H** permite desplazar la imagen.
+- **F** encaja la imagen en el visor. **+** y **−** cambian el zoom. Pulsa el porcentaje para volver al tamaño real.
+- Con el foco en el visor y el gotero activo, mueve la selección con las flechas y confirma con **Intro** o la barra espaciadora.
 
 ## Instalación local
 
@@ -57,7 +67,9 @@ src/App.tsx               Aplicación y estado
 src/analyze.worker.ts     Histograma y paginación
 src/colors.ts             Algoritmos y conversiones
 src/export.ts             Descargas
-src/styles.css            Tema oscuro, interfaz y animaciones
+src/Palette.tsx           Tabla, códigos de color y paginación
+src/ToolIcon.tsx          Iconos de 16 × 16 píxeles
+src/styles.css            Estilos clásicos y adaptación a pantallas pequeñas
 tests/                    Pruebas unitarias y de navegador
 .github/workflows/        Integración y despliegue
 ```
