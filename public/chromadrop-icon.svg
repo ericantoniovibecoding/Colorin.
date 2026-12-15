@@ -1,11 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 16 16" shape-rendering="crispEdges">
   <title>Colorín</title>
-  <path fill="#180f10" fill-rule="evenodd" d="M7 0H11V1H13V2H14V3H15V4H16V7H15V8H13V9H14V10H15V11H16V13H15V14H14V15H12V16H5V15H3V14H2V13H1V11H0V6H1V5H2V4H3V3H4V2H5V1H7Z M10 11H12V13H10Z"/>
-  <path fill="#f3a849" fill-rule="evenodd" d="M7 1H11V2H13V3H14V4H15V7H13V8H12V9H13V10H14V11H15V13H14V14H12V15H5V14H3V13H2V11H1V6H2V5H3V4H4V3H5V2H7Z M10 10H12V11H13V13H12V14H10V13H9V11H10Z"/>
-  <path fill="#b05c15" d="M1 10H2V11H1Z M2 12H3V13H2Z M3 13H5V14H3Z M5 14H12V15H5Z M12 13H14V14H12Z M14 12H15V13H14Z"/>
-  <path fill="#003de5" d="M8 2h1v1h1v1H9v1H8V4H7V3h1z"/>
-  <path fill="#ffea00" d="M5 3h1v1h1v1H6v1H5V5H4V4h1z"/>
-  <path fill="#ef0015" d="M12 3h1v1h1v1h-1v1h-1V5h-1V4h1z"/>
-  <path fill="#009d14" d="M3 6h1v1h1v1H4v1H3V8H2V7h1z"/>
-  <path fill="#7300db" d="M3 9h1v1h1v1H4v1H3v-1H2v-1h1z"/>
+  <style>
+    path { fill: #003de5; }
+    @media (prefers-color-scheme: dark) { path { fill: #8dbaff; } }
+  </style>
+  <path d="M5 0h3v4H7v5H6v5H5v2H2v-2h1V9h1V4h1z
+           M11 0h3v4h-1v5h-1v5h-1v2H8v-2h1V9h1V4h1z
+           M1 4h15v3H1z M0 10h15v3H0z"/>
 </svg>

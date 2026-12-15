@@ -590,7 +590,9 @@ export default function App() {
   const brand = (
     <span className="brand">
       <img src={import.meta.env.BASE_URL + 'logo.svg?v=colorin'} width="24" height="24" alt="" />
-      <span>Colorín</span>
+      <span className="wordmark" role="img" aria-label="Colorín">
+        {Array.from('Colorín', (letter, index) => <span key={index}>{letter}</span>)}
+      </span>
     </span>
   );
   const position = hover ?? point;
