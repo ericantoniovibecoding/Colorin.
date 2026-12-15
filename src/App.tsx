@@ -573,11 +573,8 @@ export default function App() {
   const zoomLabel = (Math.round(scale * 1000) / 10).toLocaleString('es-ES') + ' %';
   const ratio = meta ? clamp(meta.width / meta.height, 1, 2) : 4 / 3;
   const brand = (
-    <span className="brand">
-      <img src={import.meta.env.BASE_URL + 'logo.svg?v=colorin'} width="24" height="24" alt="" />
-      <span className="wordmark" role="img" aria-label="Colorín">
-        {Array.from('Colorín', (letter, index) => <span key={index}>{letter}</span>)}
-      </span>
+    <span className="brand" role="img" aria-label="Colorín">
+      {Array.from('Colorín', (letter, index) => <span key={index}>{letter}</span>)}
     </span>
   );
   const position = hover ?? point;

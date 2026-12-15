@@ -198,34 +198,24 @@ details p {
   margin: auto;
 }
 .brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3em;
   font:
     bold 26px/1 Verdana, Arial,
     sans-serif;
   letter-spacing: -1.35px;
-}
-.brand img {
-  width: 1em;
-  height: 1em;
-}
-
-.wordmark {
   color: #003de5;
   white-space: nowrap;
 }
-.wordmark span:nth-child(2),
-.wordmark span:nth-child(6) {
+.brand span:nth-child(2),
+.brand span:nth-child(6) {
   color: #cc0018;
 }
-.wordmark span:nth-child(3) {
+.brand span:nth-child(3) {
   color: #007921;
 }
-.wordmark span:nth-child(4) {
+.brand span:nth-child(4) {
   color: #a85900;
 }
-.wordmark span:nth-child(5) {
+.brand span:nth-child(5) {
   color: #7300db;
 }
 
@@ -878,8 +868,7 @@ td code {
   .strip button,
   .pixel-marker,
   .center-cell,
-  .loupe-grid,
-  .brand img {
+  .loupe-grid {
     forced-color-adjust: none;
   }
   .tools [aria-pressed='true'],
