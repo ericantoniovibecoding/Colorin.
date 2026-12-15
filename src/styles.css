@@ -197,28 +197,6 @@ details p {
   max-width: 956px;
   margin: auto;
 }
-.brand {
-  font:
-    bold 26px/1 Verdana, Arial,
-    sans-serif;
-  letter-spacing: -1.35px;
-  color: #003de5;
-  white-space: nowrap;
-}
-.brand span:nth-child(2),
-.brand span:nth-child(6) {
-  color: #cc0018;
-}
-.brand span:nth-child(3) {
-  color: #007921;
-}
-.brand span:nth-child(4) {
-  color: #a85900;
-}
-.brand span:nth-child(5) {
-  color: #7300db;
-}
-
 /* Inicio */
 .welcome-shell {
   max-width: none;
@@ -346,6 +324,7 @@ details p {
   gap: 8px;
 }
 .topbar {
+  justify-content: flex-end;
   padding-bottom: 12px;
   margin-bottom: 22px;
   border-bottom: 1px solid #858585;
@@ -696,8 +675,7 @@ td code {
     max-width: 560px;
   }
   .topbar {
-    flex-direction: column;
-    gap: 4px;
+    justify-content: center;
     padding-bottom: 7px;
     margin-bottom: 14px;
   }

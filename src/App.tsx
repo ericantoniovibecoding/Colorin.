@@ -572,11 +572,6 @@ export default function App() {
   const actions = { favorites, copy, copied, toggleFavorite };
   const zoomLabel = (Math.round(scale * 1000) / 10).toLocaleString('es-ES') + ' %';
   const ratio = meta ? clamp(meta.width / meta.height, 1, 2) : 4 / 3;
-  const brand = (
-    <span className="brand" role="img" aria-label="Colorín">
-      {Array.from('Colorín', (letter, index) => <span key={index}>{letter}</span>)}
-    </span>
-  );
   const position = hover ?? point;
   const accept = '.png,.jpg,.jpeg,.webp,.gif,image/png,image/jpeg,image/webp,image/gif';
   const nav = (
@@ -757,10 +752,7 @@ export default function App() {
               if (f) void load(f);
             }}
           />
-          <header className="topbar">
-            {brand}
-            {nav}
-          </header>
+          <header className="topbar">{nav}</header>
           {panels}
         </>
       )}
