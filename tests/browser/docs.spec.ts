@@ -70,3 +70,24 @@ test('capture real basic and expert views for the manual',async({page},info)=>{
   await expect(page.locator('.source-canvas')).toBeVisible();
   await page.screenshot({path:'dist/docs/screenshots/expert.png',animations:'disabled'});
 });
+
+test('continuous manual reveals chapters once and synchronizes its single index',async({page},info)=>{
+  test.skip(info.project.name!=='desktop-chromium','Desktop sticky index');
+  await page.setViewportSize({width:1200,height:760});
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.goto('/docs/');
+  await expect(page.locator('.doc-sidebar')).toBeVisible();
+  await expect(page.locator('.doc-index')).toHaveCount(0);
+  const sections=page.locator('.doc-section');
+  expect(await sections.count()).toBeGreaterThan(5);
+  const target=page.locator('#instalacion');
+  await expect(target.locator('h2')).not.toHaveClass(/doc-revealed/);
+  await target.evaluate(el=>el.scrollIntoView({behavior:'instant'}));
+  await expect(target.locator('h2')).toHaveClass(/doc-revealed/);
+  await expect(page.locator('.doc-sidebar a[href="#instalacion"]')).toHaveAttribute('aria-current','location');
+  await expect.poll(()=>page.locator('.doc-sidebar progress').evaluate(el=>(el as HTMLProgressElement).value)).toBeGreaterThan(0);
+  await page.evaluate(()=>window.scrollTo({top:0,behavior:'instant'}));
+  await expect(target.locator('h2')).toHaveClass(/doc-revealed/);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  expect(await target.locator('h2').evaluate(el=>getComputedStyle(el).animationName)).toBe('none');
+});
