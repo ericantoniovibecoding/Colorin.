@@ -303,9 +303,8 @@ export default function App() {
       </header>
       {!meta&&<main className="welcome-main" aria-labelledby="welcome-title">
         <div className="welcome-content">
-          <p className="welcome-kicker">CHROMADROP / EXTRACTOR DE COLORES</p>
           <h1 id="welcome-title" ref={welcomeHeading} tabIndex={-1}>Encuentra el color<br className="welcome-break"/> exacto de una imagen.</h1>
-          <p className="welcome-description">Abre una imagen, descubre su paleta y selecciona cualquier píxel. Todo en tu navegador, sin subir archivos a Internet.</p>
+          <p className="welcome-description">Extrae la paleta o elige un color con el gotero.</p>
           <div className={'welcome-drop '+(dragOver?'dragging':'')}>
             <ImagePlus size={27} strokeWidth={1.6} aria-hidden="true"/>
             <button className="primary-btn welcome-open" disabled={busy} onClick={()=>fileInput.current?.click()}>{busy?<LoaderCircle className="spin" size={18}/>:<Upload size={18}/>} {busy?'Abriendo imagen…':'Abrir imagen'}</button>
@@ -315,11 +314,7 @@ export default function App() {
             {busy&&<button className="text-btn" onClick={reset}>Cancelar</button>}
           </div>
           {error&&<div className="welcome-error" role="alert"><span>{error}</span><button className="icon-btn" onClick={()=>setError('')} aria-label="Cerrar aviso"><X size={17}/></button></div>}
-          <div className="welcome-features">
-            <div><Pipette size={19}/><span><strong>Precisión por píxel</strong><small>Gotero y lupa</small></span></div>
-            <div><Palette size={19}/><span><strong>Paletas completas</strong><small>HEX, RGB, RGBA y HSL</small></span></div>
-            <div><ShieldCheck size={19}/><span><strong>100 % local</strong><small>Sin cuentas ni servidores</small></span></div>
-          </div>
+          <p className="welcome-privacy"><ShieldCheck size={15} aria-hidden="true"/>Tus imágenes se procesan solo en tu dispositivo.</p>
           <button className="welcome-saved-toggle" aria-expanded={showSaved} aria-controls="welcome-saved" onClick={()=>setShowSaved(v=>!v)}><Star size={16}/> Mis colores favoritos <span className="saved-count">{favorites.length}</span><ChevronDown size={15} className={showSaved?'rotated':''}/></button>
           <section id="welcome-saved" className="welcome-saved" hidden={!showSaved} aria-label="Colores favoritos">
             {favorites.length===0?<p className="muted note">Todavía no tienes colores guardados. Abre una imagen y pulsa la estrella del inspector.</p>:<>
@@ -427,7 +422,6 @@ export default function App() {
         <button aria-pressed={mobileSection==='saved'} onClick={()=>goTo('saved')}><Star size={20}/><span>Favoritos</span></button>
         <button onClick={()=>fileInput.current?.click()}><ImagePlus size={20}/><span>Abrir</span></button>
       </nav>
-      <footer className="statusbar"><div><span className={'status-dot '+(busy?'working':'')}/>{busy?'Procesando':error?'Error de análisis':'Procesamiento local'}</div><div className="status-right"><ShieldCheck size={13}/> Tus imágenes no salen de tu dispositivo.</div></footer>
       {dragOver&&<div className="drop-overlay"><div><ImagePlus size={40} strokeWidth={1.4}/><strong>Suelta tu imagen</strong><span>Se analizará en tu dispositivo</span></div></div>}
       {notice&&<div className="toast" role="status">{copied?<Check size={17}/>:<span className="status-dot"/>}<span>{notice}</span><button className="icon-btn" aria-label="Cerrar notificación" onClick={()=>setNotice('')}><X size={14}/></button></div>}
     </div>
