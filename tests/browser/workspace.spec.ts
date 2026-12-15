@@ -3,7 +3,7 @@ test('welcome, real pixel analysis, favorite persistence and reset', async ({ pa
   const errors:string[]=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.goto('/');
-  await expect(page).toHaveTitle('Colorín — Extractor de colores');
+  await expect(page).toHaveTitle('Colorín');
   await expect(page.locator('#welcome-title')).toBeVisible();
   await expect(page.locator('.workspace')).toBeHidden();
   const png=await page.evaluate(()=>{
@@ -13,9 +13,8 @@ test('welcome, real pixel analysis, favorite persistence and reset', async ({ pa
     return c.toDataURL('image/png').split(',')[1];
   });
   await page.locator('input[type=file]').setInputFiles({name:'colors.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
-  await expect(page.locator('#filename')).toHaveText('colors.png');
+  await expect(page.locator('.mode-main .filename')).toContainText('colors.png');
   await expect(page.locator('.workspace')).toBeHidden();
-  await page.getByRole('button',{name:'Extraer colores'}).click();
   await page.getByRole('button',{name:'Modo experto',exact:true}).click();
   await expect(page.locator('.workspace')).toBeVisible();
   await expect(page.locator('.palette-panel .section-heading')).toContainText('2 únicos');
@@ -70,18 +69,13 @@ test('basic mode lists exact colors, preserves image when switching, and resets'
   await page.goto('/');
   await expect(page.locator('.welcome-main .brand')).toHaveCount(0);
   await expect(page.locator('#welcome-title')).toHaveText('Extractor de colores');
-  await page.getByRole('button',{name:'Opciones'}).click();
-  await page.getByLabel('Al abrir una imagen').selectOption('choose');
-  await page.reload();
-  await page.getByRole('button',{name:'Opciones'}).click();
-  await expect(page.getByLabel('Al abrir una imagen')).toHaveValue('choose');
+  await expect(page.getByRole('button',{name:'Extraer colores'})).toHaveCount(0);
   const png=await page.evaluate(()=>{
     const c=document.createElement('canvas');c.width=3;c.height=1;
     const ctx=c.getContext('2d')!;ctx.fillStyle='#ff0000';ctx.fillRect(0,0,2,1);ctx.fillStyle='#0000ff';ctx.fillRect(2,0,1,1);
     return c.toDataURL('image/png').split(',')[1];
   });
   await page.locator('input[type=file]').setInputFiles({name:'basic.png',mimeType:'image/png',buffer:Buffer.from(png,'base64')});
-  await page.getByRole('button',{name:'Extraer colores'}).click();
   await expect(page.locator('#mode-title')).toBeVisible();
   await expect(page.locator('.workspace')).toBeHidden();
   await page.getByRole('button',{name:/Modo básico/}).click();

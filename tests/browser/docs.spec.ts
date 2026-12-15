@@ -13,7 +13,7 @@ test('welcome page shows local processing below the upload area without a status
   await expect(page.locator('html')).toHaveCSS('background-color','rgb(255, 255, 255)');
   await expect(page.locator('nav')).toContainText('Favoritos');
   await expect(page.locator('.welcome-content')).toHaveCSS('max-width','680px');
-  await expect(page.locator('.welcome-drop button')).toHaveCSS('border-radius','0px');
+  await expect(page.locator('.welcome-drop .browse')).toHaveCSS('border-radius','0px');
   const field=await page.locator('.welcome-drop').boundingBox();
   const note=await privacy.boundingBox();
   expect(note!.y).toBeGreaterThan(field!.y+field!.height);

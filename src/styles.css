@@ -254,8 +254,7 @@ details p {
   display: flex;
   justify-content: center;
   align-items: stretch;
-  gap: 10px;
-  max-width: 492px;
+  max-width: 370px;
 }
 .file-picker {
   display: flex;
@@ -276,14 +275,8 @@ details p {
   padding-inline: 9px;
   line-height: calc(var(--control) - 6px);
   border-right: 0;
-}
-.file-field:not([title]) {
   color: #595959;
   font-size: 12px;
-}
-.welcome-drop > button {
-  font-weight: bold;
-  padding-inline: 14px;
 }
 .welcome-content nav {
   margin: 18px 0 0;

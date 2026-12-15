@@ -6,7 +6,7 @@ Colorín extrae los colores de una imagen en el navegador. Los archivos se proce
 
 ## Cómo usarlo
 
-1. En **Extractor de colores**, pulsa **Examinar...**, elige una imagen y pulsa **Extraer colores**. También puedes arrastrar una imagen a la página o pegarla con **Ctrl + V** o **⌘ + V**.
+1. Pulsa **Examinar...** y elige una imagen. También puedes arrastrar una imagen a la página o pegarla con **Ctrl + V** o **⌘ + V**.
 2. Elige un modo. Puedes cambiarlo sin volver a abrir el archivo.
 3. Pulsa **Copiar** para obtener el código HEX o **Guardar** para añadir un color a tus favoritos.
 
@@ -15,7 +15,7 @@ Colorín extrae los colores de una imagen en el navegador. Los archivos se proce
 | Básico | Recorrer la cuadrícula de colores únicos, consultar sus porcentajes y pulsar una muestra para copiar el HEX. |
 | Experto | Usar el gotero y la lupa de 9 × 9 píxeles, consultar la tabla HEX y RGB y desplegar «Ver códigos de color» para copiar también RGBA y HSL. |
 
-En el móvil, la tabla aparece debajo de la imagen. En **Opciones** puedes activar la lupa, mostrar porcentajes en la tabla y elegir qué modo abrir por defecto. Selecciona **Preguntar siempre** para elegir al abrir cada imagen.
+En el móvil, la tabla aparece debajo de la imagen. En **Opciones** puedes activar la lupa y mostrar porcentajes en la tabla.
 
 ## Imágenes, favoritos y exportación
 

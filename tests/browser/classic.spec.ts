@@ -25,8 +25,7 @@ test('classic picker, color table, pagination, copy and exports', async ({ page,
   const chooser = page.waitForEvent('filechooser');
   await page.getByText('Examinar...', { exact: true }).click();
   await (await chooser).setFiles(file);
-  await expect(page.getByText(file.name, { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Extraer colores' }).click();
+  await expect(page.locator('.mode-main .filename')).toContainText(file.name);
   await page.getByRole('button', { name: 'Modo experto', exact: true }).click();
 
   const table = page.getByRole('table');

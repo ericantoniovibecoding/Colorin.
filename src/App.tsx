@@ -67,11 +67,6 @@ export default function App() {
   const [copied, setCopied] = useState('');
   const [exporting, setExporting] = useState(false);
   const [panel, setPanel] = useState<'options' | 'favorites' | null>(null);
-  const [pending, setPending] = useState<File | null>(null);
-  const [startMode, setStartMode] = useState<Mode>(() => {
-    const saved = readStorage<unknown>('chromadrop.startMode', 'choose');
-    return saved === 'basic' || saved === 'expert' ? saved : 'choose';
-  });
   const [showLoupe, setShowLoupe] = useState(true);
   const [percentages, setPercentages] = useState(false);
   const welcomeHeading = useRef<HTMLHeadingElement>(null);
@@ -169,7 +164,6 @@ export default function App() {
     setPan({ x: 0, y: 0 });
     setTab('dominant');
     setTool('picker');
-    setPending(null);
     setPanel(null);
     setNotice('');
     setCopied('');
@@ -204,7 +198,6 @@ export default function App() {
         ctx.drawImage(bitmap, 0, 0);
         // Detect unsupported canvas dimensions before handing off the bitmap.
         ctx.getImageData(el.width - 1, el.height - 1, 1, 1);
-        setMode(startMode);
         setMeta({
           name: file.name || 'Imagen pegada',
           width: bitmap.width,
@@ -266,7 +259,7 @@ export default function App() {
         bitmap?.close();
       }
     },
-    [reset, notify, startMode]
+    [reset, notify]
   );
 
   useEffect(() => {
@@ -567,14 +560,6 @@ export default function App() {
     setHover(null);
     setPanel(null);
   }
-  function chooseStartMode(next: Mode) {
-    setStartMode(next);
-    try {
-      localStorage.setItem('chromadrop.startMode', JSON.stringify(next));
-    } catch {
-      notify('El modo elegido solo se usará en esta sesión.');
-    }
-  }
   function togglePanel(next: 'favorites' | 'options') {
     if (next === 'favorites' && meta && mode === 'expert') {
       setPanel(null);
@@ -627,14 +612,6 @@ export default function App() {
     panel === 'options' ? (
       <section className="panel options" aria-label="Opciones">
         <h2>Opciones</h2>
-        <label>
-          Al abrir una imagen
-          <select value={startMode} onChange={(e) => chooseStartMode(e.target.value as Mode)}>
-            <option value="expert">Modo experto</option>
-            <option value="basic">Modo básico</option>
-            <option value="choose">Preguntar siempre</option>
-          </select>
-        </label>
         <label>
           <input type="checkbox" checked={showLoupe} onChange={(e) => setShowLoupe(e.target.checked)} /> Mostrar la
           lupa del gotero
@@ -743,17 +720,7 @@ export default function App() {
             <h1 id="welcome-title" className="sr-only" ref={welcomeHeading} tabIndex={-1}>
               Extractor de colores
             </h1>
-            <form
-              className="welcome-drop"
-              onSubmit={(e) => {
-                e.preventDefault();
-                if (pending) void load(pending);
-                else {
-                  setError('Elige una imagen para extraer sus colores.');
-                  fileInput.current?.focus();
-                }
-              }}
-            >
+            <div className="welcome-drop">
               <label className="file-picker">
                 <input
                   ref={fileInput}
@@ -761,23 +728,18 @@ export default function App() {
                   type="file"
                   accept={accept}
                   aria-label="Examinar archivos"
-                  aria-describedby="filename"
+                  aria-describedby="file-hint"
                   disabled={busy}
                   onChange={(e) => {
-                    const f = e.currentTarget.files?.[0] ?? null;
-                    setPending(f);
-                    setError('');
+                    const file = e.currentTarget.files?.[0];
+                    e.currentTarget.value = '';
+                    if (file) void load(file);
                   }}
                 />
-                <span id="filename" className="file-field" title={pending?.name} aria-live="polite">
-                  {pending?.name ?? 'Arrastra o pega una imagen'}
-                </span>
+                <span id="file-hint" className="file-field">Arrastra o pega una imagen</span>
                 <span className="browse">Examinar...</span>
               </label>
-              <button type="submit" disabled={busy}>
-                Extraer colores
-              </button>
-            </form>
+            </div>
             {analysis}
             {nav}
             <p className="welcome-privacy">Tus imágenes se procesan solo en tu dispositivo.</p>
