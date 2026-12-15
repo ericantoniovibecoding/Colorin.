@@ -740,7 +740,7 @@ export default function App() {
       {!meta ? (
         <main className="welcome-main" aria-labelledby="welcome-title">
           <div className="welcome-content">
-            <h1 id="welcome-title" ref={welcomeHeading} tabIndex={-1}>
+            <h1 id="welcome-title" className="sr-only" ref={welcomeHeading} tabIndex={-1}>
               Extractor de colores
             </h1>
             <form

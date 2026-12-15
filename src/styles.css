@@ -248,14 +248,9 @@ details p {
   text-align: center;
   margin: 0 auto 6vh;
 }
-.welcome-content h1 {
-  font-family: Verdana, Arial, sans-serif;
-  font-size: clamp(21px, 4vw, 25px);
-  letter-spacing: -0.035em;
-}
 .welcome-drop {
   --control: max(32px, var(--action));
-  margin: 23px auto 0;
+  margin: 0 auto;
   display: flex;
   justify-content: center;
   align-items: stretch;
@@ -794,7 +789,6 @@ td code {
     --control: 42px;
     flex-direction: column;
     gap: 9px;
-    margin-top: 20px;
     max-width: 370px;
   }
   .file-picker {
