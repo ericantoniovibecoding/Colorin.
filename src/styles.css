@@ -854,3 +854,47 @@ td code {
     outline: 2px solid Highlight;
   }
 }
+
+/* Tema oscuro: únicamente colores de interfaz, sin alterar las muestras. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  color: #ededed;
+  background: #191919;
+  --link: #a9baff;
+  --rule: #656565;
+  --surface: #353535;
+}
+:root[data-theme='dark'] :is(small, .properties, .welcome-privacy, details p, .options p, .file-field) {
+  color: #bdbdbd;
+}
+:root[data-theme='dark'] :is(button, .browse, select) {
+  color: inherit;
+  border-color: #777 #111 #111 #777;
+}
+:root[data-theme='dark'] :is(input:not([type='checkbox']), .file-field, select) {
+  background: #242424;
+  border-color: #111 #777 #777 #111;
+}
+:root[data-theme='dark'] button:hover:not(:disabled),
+:root[data-theme='dark'] .file-picker:hover .browse { background: #454545; }
+:root[data-theme='dark'] button:active:not(:disabled),
+:root[data-theme='dark'] .file-picker:active .browse,
+:root[data-theme='dark'] .tools [aria-pressed='true'] {
+  background: #505050;
+  border-color: #111 #777 #777 #111;
+}
+:root[data-theme='dark'] :is(button.link, button.grid-color, button.basic-copy, button.zoom-value, .strip button) {
+  background: none;
+  border: 0;
+}
+:root[data-theme='dark'] .link { color: var(--link); }
+:root[data-theme='dark'] :is(.link:hover:not(:disabled), a:hover, summary:hover, .basic-copy:hover code) { color: #ffabab; }
+:root[data-theme='dark'] :is(button:disabled, .link:disabled) { color: #999; }
+:root[data-theme='dark'] :is(:focus-visible, .file-picker:focus-within .browse) { outline-color: var(--link); }
+:root[data-theme='dark'] .tabs .link[aria-pressed='true'] { color: #ededed; }
+:root[data-theme='dark'] :is(th, .loupe) { background: #303030; color: #ededed; }
+:root[data-theme='dark'] :is(.viewport, .strip) { background: #262626; }
+:root[data-theme='dark'] :is(.code-row, .topbar, .table-box, .viewport, .loupe, .strip) { border-color: var(--rule); }
+:root[data-theme='dark'] :is(.notice, .drop-message) { background: #39351f; color: #fff3c4; border-color: #93864e; }
+:root[data-theme='dark'] .error { color: #ffabab; }
+:root[data-theme='dark'] .is-selected .chip { outline-color: #ededed; }
