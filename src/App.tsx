@@ -43,6 +43,15 @@ function savedColors(): number[] {
 }
 
 export default function App() {
+  const [darkMode, setDarkMode] = useState(() => readStorage<unknown>('chromadrop.darkMode', false) === true);
+  useEffect(() => {
+    document.documentElement.dataset.theme = darkMode ? 'dark' : 'light';
+    try {
+      localStorage.setItem('chromadrop.darkMode', JSON.stringify(darkMode));
+    } catch {
+      // The theme still works when storage is unavailable.
+    }
+  }, [darkMode]);
   const [favorites, setFavorites] = useState(savedColors);
   const [meta, setMeta] = useState<Meta | null>(null);
   const [mode, setMode] = useState<Mode>('choose');
@@ -604,6 +613,9 @@ export default function App() {
     panel === 'options' ? (
       <section className="panel options" aria-label="Opciones">
         <h2>Opciones</h2>
+        <label>
+          <input type="checkbox" checked={darkMode} onChange={(e) => setDarkMode(e.target.checked)} /> Modo oscuro
+        </label>
         <label>
           <input type="checkbox" checked={showLoupe} onChange={(e) => setShowLoupe(e.target.checked)} /> Mostrar la
           lupa del gotero
