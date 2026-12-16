@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Acerca de Colorín</title>
+  <script>
+    try {
+      if (JSON.parse(localStorage.getItem('chromadrop.darkMode')) === true) {
+        document.documentElement.dataset.theme = 'dark';
+      }
+    } catch {}
+  </script>
+  <style>
+    :root { color-scheme: light; background: #fff; color: #222; --link: #0000aa; }
+    :root[data-theme="dark"] { color-scheme: dark; background: #202020; color: #ededed; --link: #aabfff; }
+    body { font: 14px/1.6 Arial, sans-serif; margin: 0; padding: 32px 20px; }
+    main { max-width: 680px; margin: 0 auto; }
+    h1 { font-size: 24px; } h2 { font-size: 16px; margin-top: 24px; }
+    a { color: var(--link); } a:hover { text-decoration: none; }
+    footer { margin-top: 32px; font-size: 12px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Acerca de Colorín</h1>
+    <p>Colorín es una herramienta web para extraer paletas de imágenes y consultar el color de un píxel.</p>
+    <h2>Funciones</h2>
+    <ul>
+      <li>Modo básico para copiar colores HEX.</li>
+      <li>Modo experto con gotero, lupa y distribución de colores.</li>
+      <li>Favoritos y exportación en PNG, JSON y CSS.</li>
+      <li>Modo claro clásico y modo oscuro.</li>
+    </ul>
+    <h2>Privacidad</h2>
+    <p>Las imágenes se procesan en tu dispositivo. Los favoritos y la preferencia del tema se guardan en tu navegador.</p>
+    <h2>El proyecto</h2>
+    <p>El código fuente está disponible en GitHub. Colorín está desarrollado con React, TypeScript y Vite.</p>
+    <p><a href="https://github.com/ericantoniovibecoding/Colorin.">Ver código</a> | <a href="https://github.com/ericantoniovibecoding/Colorin./issues/new">Informar de un error</a></p>
+    <footer><a href="./">Volver a Colorín</a></footer>
+  </main>
+</body>
+</html>
