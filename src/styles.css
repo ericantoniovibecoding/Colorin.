@@ -898,3 +898,15 @@ td code {
 :root[data-theme='dark'] :is(.notice, .drop-message) { background: #39351f; color: #fff3c4; border-color: #93864e; }
 :root[data-theme='dark'] .error { color: #ffabab; }
 :root[data-theme='dark'] .is-selected .chip { outline-color: #ededed; }
+
+/* Discreet open-source footer on the welcome page. */
+.welcome-footer {
+  margin: 36px auto 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+  font-size: 12px;
+  color: #555;
+}
+.welcome-footer p { margin: 0 0 6px; }
+.welcome-footer .links { justify-content: center; }
+:root[data-theme='dark'] .welcome-footer { color: #bdbdbd; }
