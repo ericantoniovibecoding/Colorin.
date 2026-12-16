@@ -607,6 +607,9 @@ export default function App() {
       >
         Opciones
       </button>
+      <a className="link" href="https://github.com/ericantoniovibecoding/Colorin." target="_blank" rel="noopener noreferrer">
+        Ver código
+      </a>
     </nav>
   );
   const panels =
