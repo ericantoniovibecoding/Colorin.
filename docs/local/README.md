@@ -28,7 +28,9 @@ Deja abierta la terminal. Busca la línea **Local** y abre la dirección que apa
 
 Pulsa **Examinar...**, elige una imagen y selecciona **Modo básico**. Pulsa una muestra para copiar su código HEX. Para tomar el color de un píxel concreto, cambia a **Modo experto** y usa el gotero.
 
-Los favoritos de la versión local se guardan por separado de los de la web pública.
+En **Opciones → Modo oscuro** puedes activar el tema oscuro sin cambiar la estética retro ni los colores extraídos. Desmarca la casilla para recuperar el modo claro clásico.
+
+Los favoritos y la preferencia del tema se guardan en el almacenamiento local del navegador, por separado de los de la web pública.
 
 ## Cerrar y volver a abrir
 
