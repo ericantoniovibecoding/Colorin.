@@ -23,8 +23,15 @@
 </head>
 <body>
   <main>
+    <nav aria-label="Navegación"><a href="./">← Volver a Colorín</a></nav>
     <h1>Acerca de Colorín</h1>
-    <p>Colorín es una herramienta web para extraer paletas de imágenes y consultar el color de un píxel.</p>
+    <p>Colorín es una herramienta web para extraer paletas de imágenes y consultar el color de un píxel. Está pensada para diseñadores, desarrolladores y cualquier persona que necesite identificar colores de forma rápida, sin instalar programas ni crear una cuenta.</p>
+    <h2>Cómo utilizar Colorín</h2>
+    <ol>
+      <li>Abre, arrastra o pega una imagen PNG, JPG, JPEG, WebP o GIF.</li>
+      <li>Elige el modo básico para copiar colores o el experto para explorar la imagen y su paleta.</li>
+      <li>Guarda los colores que te interesen en Favoritos o exporta la paleta.</li>
+    </ol>
     <h2>Funciones</h2>
     <ul>
       <li>Modo básico para copiar colores HEX.</li>
@@ -32,10 +39,19 @@
       <li>Favoritos y exportación en PNG, JSON y CSS.</li>
       <li>Modo claro clásico y modo oscuro.</li>
     </ul>
+    <h2>Cómo se obtienen los colores</h2>
+    <p>Colorín analiza los píxeles de la imagen a su resolución original. La vista Todos muestra los colores exactos por frecuencia, mientras que Dominantes agrupa tonos similares y muestra hasta 12 grupos. En los GIF animados se analiza el primer fotograma.</p>
+    <h2>Formatos de exportación</h2>
+    <ul>
+      <li>PNG: imagen de la paleta con sus muestras y códigos.</li>
+      <li>JSON: datos de los colores para reutilizarlos en otros proyectos.</li>
+      <li>CSS: variables de color para hojas de estilos.</li>
+    </ul>
     <h2>Privacidad</h2>
-    <p>Las imágenes se procesan en tu dispositivo. Los favoritos y la preferencia del tema se guardan en tu navegador.</p>
+    <p>Las imágenes se procesan en tu dispositivo. Los favoritos y la preferencia del tema se guardan en tu navegador. Si borras los datos del sitio, se perderán esas preferencias y favoritos.</p>
     <h2>El proyecto</h2>
-    <p>El código fuente está disponible en GitHub. Colorín está desarrollado con React, TypeScript y Vite.</p>
+    <p>El código fuente está disponible en GitHub. Colorín está desarrollado con React, TypeScript y Vite. Utiliza Canvas y Web Workers para analizar las imágenes en el navegador. Su interfaz busca mantener la sencillez de la web clásica, con controles y enlaces tradicionales.</p>
+    <p>Si encuentras un problema o tienes una propuesta de mejora, puedes comunicarlo mediante GitHub Issues. Evita adjuntar imágenes con datos personales.</p>
     <p><a href="https://github.com/ericantoniovibecoding/Colorin.">Ver código</a> | <a href="https://github.com/ericantoniovibecoding/Colorin./issues/new">Informar de un error</a></p>
     <footer><a href="./">Volver a Colorín</a></footer>
   </main>
