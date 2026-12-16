@@ -4,7 +4,7 @@
 
 Extrae la paleta de una imagen o toma el color de un píxel. Todo se procesa en tu navegador.
 
-[**Abrir Colorín**](https://ericantoniovibecoding.github.io/colorin/) · [**Usarlo en local**](docs/local/README.md) · [Informar de un problema](https://github.com/ericantoniovibecoding/colorin/issues)
+[**Abrir Colorín**](https://ericantoniovibecoding.github.io/Colorin./) · [**Usarlo en local**](docs/local/README.md) · [Informar de un problema](https://github.com/ericantoniovibecoding/colorin/issues)
 
 <p>
   <img src="https://raw.githubusercontent.com/devicons/devicon/v2.17.0/icons/react/react-original.svg" width="30" height="30" alt="React" title="React">
