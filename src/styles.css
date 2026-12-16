@@ -55,14 +55,12 @@ code,
 }
 button,
 input,
-select,
-.browse {
+select {
   border-radius: 0;
   font: inherit;
   color: inherit;
 }
 button,
-.browse,
 select {
   background: var(--surface);
   color: #000;
@@ -72,18 +70,15 @@ select {
   padding: 2px 10px;
   cursor: pointer;
 }
-button,
-.browse {
+button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
-button:hover:not(:disabled),
-.file-picker:hover .browse {
+button:hover:not(:disabled) {
   background: #dcdcdc;
 }
 button:active:not(:disabled),
-.file-picker:active .browse,
 .tools [aria-pressed='true'] {
   border-color: #383838 #aaa #aaa #383838;
   background: #cecece;
@@ -95,7 +90,6 @@ button:disabled,
   text-decoration: none;
 }
 input:not([type='checkbox']),
-.file-field,
 select {
   border: 1px solid;
   border-color: #414141 #aaa #aaa #414141;
@@ -109,8 +103,7 @@ input[type='checkbox'] {
   accent-color: var(--link);
   margin: 0;
 }
-:focus-visible,
-.file-picker:focus-within .browse {
+:focus-visible {
   outline: 2px solid #0000bb;
   outline-offset: 2px;
 }
@@ -217,35 +210,64 @@ details p {
   margin: 0 auto 6vh;
 }
 .welcome-drop {
-  --control: max(32px, var(--action));
   margin: 0 auto;
+  max-width: 520px;
+}
+.welcome-drop .image-drop {
+  flex-direction: column;
+  gap: 5px;
+  width: 100%;
+  min-height: 112px;
+  padding: 12px;
+  color: inherit;
+  background: light-dark(white, #242424);
+  border: 1px solid light-dark(#8592a1, #787878);
+  border-radius: 3px;
+  box-shadow: inset 1px 2px 4px #0002;
+}
+.image-drop svg { color: light-dark(#45648b, #9fbce5); }
+.welcome-drop .image-drop:is(:focus-visible, :hover, [data-dragging='true']) {
+  background: light-dark(#f5f9ff, #242f40);
+  border-color: light-dark(#2465ad, #8cbcff);
+  outline: 2px solid light-dark(#c2ddff, #354f72);
+  outline-offset: 0;
+}
+.picker-actions {
   display: flex;
   justify-content: center;
-  align-items: stretch;
-  max-width: 370px;
+  gap: 10px;
+  margin-top: 13px;
 }
-.file-picker {
-  display: flex;
-  align-items: stretch;
-  position: relative;
-  min-width: 0;
-  flex: 1;
-  cursor: pointer;
+.welcome-drop .picker-actions button {
+  --top: light-dark(white, #555);
+  --bottom: light-dark(#dcdcdc, #323232);
+  min-width: 101px;
+  min-height: 33px;
+  gap: 7px;
+  padding: 0 15px;
+  color: inherit;
+  border: 1px solid light-dark(#787878, #888);
+  border-radius: 3px;
+  background: linear-gradient(var(--top), var(--bottom));
+  box-shadow: inset 0 1px #fff5, 0 1px 1px #0002;
 }
-.file-field {
-  min-width: 0;
-  flex: 1;
-  display: block;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  text-align: left;
-  padding-inline: 9px;
-  line-height: calc(var(--control) - 6px);
-  border-right: 0;
-  color: #595959;
-  font-size: 12px;
+.welcome-drop .picker-actions .browse {
+  --top: #408be1;
+  --bottom: #1454aa;
+  color: white;
+  border-color: light-dark(#12478e, #8cbcff);
+  text-shadow: 0 1px #123b77;
 }
+.welcome-drop .picker-actions button:hover:not(:disabled) {
+  background: linear-gradient(var(--top), var(--bottom));
+  box-shadow: inset 0 0 0 1px light-dark(#92bff4, #a4caff), 0 1px 2px #0002;
+}
+.welcome-drop .picker-actions button:active:not(:disabled) {
+  background: linear-gradient(var(--bottom), var(--top));
+  box-shadow: inset 1px 2px 3px #0004;
+  transform: translateY(1px);
+}
+.welcome-drop button:disabled { opacity: .6; }
 .welcome-content nav {
   margin: 18px 0 0;
   justify-content: center;
@@ -746,15 +768,9 @@ td code {
   }
 }
 @media (max-width: 530px) {
-  .welcome-drop {
-    --control: 42px;
-    flex-direction: column;
-    gap: 9px;
-    max-width: 370px;
-  }
-  .file-picker {
-    width: 100%;
-    flex: none;
+  .welcome-drop .picker-actions button {
+    min-height: 40px;
+    padding-inline: 12px;
   }
   .welcome-privacy {
     margin-top: 11px;
@@ -864,21 +880,19 @@ td code {
   --rule: #656565;
   --surface: #353535;
 }
-:root[data-theme='dark'] :is(small, .properties, .welcome-privacy, details p, .options p, .file-field) {
+:root[data-theme='dark'] :is(small, .properties, .welcome-privacy, details p, .options p) {
   color: #bdbdbd;
 }
-:root[data-theme='dark'] :is(button, .browse, select) {
+:root[data-theme='dark'] :is(button, select):not(:where(.welcome-drop *)) {
   color: inherit;
   border-color: #777 #111 #111 #777;
 }
-:root[data-theme='dark'] :is(input:not([type='checkbox']), .file-field, select) {
+:root[data-theme='dark'] :is(input:not([type='checkbox']), select) {
   background: #242424;
   border-color: #111 #777 #777 #111;
 }
-:root[data-theme='dark'] button:hover:not(:disabled),
-:root[data-theme='dark'] .file-picker:hover .browse { background: #454545; }
-:root[data-theme='dark'] button:active:not(:disabled),
-:root[data-theme='dark'] .file-picker:active .browse,
+:root[data-theme='dark'] button:hover:not(:disabled, :where(.welcome-drop *)) { background: #454545; }
+:root[data-theme='dark'] button:active:not(:disabled, :where(.welcome-drop *)),
 :root[data-theme='dark'] .tools [aria-pressed='true'] {
   background: #505050;
   border-color: #111 #777 #777 #111;
@@ -890,7 +904,7 @@ td code {
 :root[data-theme='dark'] .link { color: var(--link); }
 :root[data-theme='dark'] :is(.link:hover:not(:disabled), a:hover, summary:hover, .basic-copy:hover code) { color: #ffabab; }
 :root[data-theme='dark'] :is(button:disabled, .link:disabled) { color: #999; }
-:root[data-theme='dark'] :is(:focus-visible, .file-picker:focus-within .browse) { outline-color: var(--link); }
+:root[data-theme='dark'] :focus-visible { outline-color: var(--link); }
 :root[data-theme='dark'] .tabs .link[aria-pressed='true'] { color: #ededed; }
 :root[data-theme='dark'] :is(th, .loupe) { background: #303030; color: #ededed; }
 :root[data-theme='dark'] :is(.viewport, .strip) { background: #262626; }

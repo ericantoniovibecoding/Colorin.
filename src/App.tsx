@@ -271,6 +271,25 @@ export default function App() {
     [reset, notify]
   );
 
+  async function pasteImage() {
+    const id = generation.current;
+    try {
+      const items = await navigator.clipboard.read();
+      for (const item of items) {
+        const type = item.types.find((value) => mime.test(value));
+        if (!type) continue;
+        const blob = await item.getType(type);
+        if (id === generation.current) {
+          await load(new File([blob], 'Imagen pegada', { type }));
+        }
+        return;
+      }
+      notify('Copia una imagen PNG, JPG, WebP o GIF y vuelve a pegarla.');
+    } catch {
+      notify('Pega la imagen con Ctrl + V o ⌘ + V, o pulsa Examinar.');
+    }
+  }
+
   useEffect(() => {
     const paste = (e: ClipboardEvent) => {
       const file = Array.from(e.clipboardData?.items ?? [])
@@ -725,24 +744,49 @@ export default function App() {
               Extractor de colores
             </h1>
             <div className="welcome-drop">
-              <label className="file-picker">
-                <input
-                  ref={fileInput}
-                  className="sr-only"
-                  type="file"
-                  accept={accept}
-                  aria-label="Examinar archivos"
-                  aria-describedby="file-hint"
-                  disabled={busy}
-                  onChange={(e) => {
-                    const file = e.currentTarget.files?.[0];
-                    e.currentTarget.value = '';
-                    if (file) void load(file);
-                  }}
-                />
-                <span id="file-hint" className="file-field">Arrastra o pega una imagen</span>
-                <span className="browse">Examinar...</span>
-              </label>
+              <input
+                ref={fileInput}
+                hidden
+                type="file"
+                accept={accept}
+                aria-label="Examinar archivos"
+                disabled={busy}
+                onChange={(e) => {
+                  const file = e.currentTarget.files?.[0];
+                  e.currentTarget.value = '';
+                  if (file) void load(file);
+                }}
+              />
+              <button
+                type="button"
+                className="image-drop"
+                data-dragging={dragOver}
+                disabled={busy}
+                onClick={() => fileInput.current?.click()}
+              >
+                <svg width="26" height="22" viewBox="0 0 26 22" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
+                  <rect x="1" y="1" width="24" height="20" rx="2" />
+                  <circle cx="8" cy="7" r="2" />
+                  <path d="M1 17l6-5 4 3 6-7 8 9" />
+                </svg>
+                <span>{dragOver ? 'Suelta la imagen aquí' : 'Arrastra o pega una imagen'}</span>
+                <small>PNG, JPG, WebP o GIF</small>
+              </button>
+              <div className="picker-actions">
+                <button type="button" onClick={pasteImage} disabled={busy}>
+                  <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+                    <rect x="5" y="1" width="6" height="3" rx="1" />
+                    <path d="M5 3H2.5v12h11V3H11" />
+                  </svg>
+                  Pegar
+                </button>
+                <button type="button" className="browse" onClick={() => fileInput.current?.click()} disabled={busy}>
+                  Examinar...
+                  <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true">
+                    <path d="M2 8h12M9 3l5 5-5 5" />
+                  </svg>
+                </button>
+              </div>
             </div>
             {analysis}
             {nav}
@@ -1058,7 +1102,7 @@ export default function App() {
           </a>
         </section>
       </main>
-      {dragOver && (
+      {dragOver && meta && (
         <div role="status" className="drop-message">
           Suelta la imagen para extraer sus colores.
         </div>

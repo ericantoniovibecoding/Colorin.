@@ -13,9 +13,28 @@ test('welcome page shows local processing below the upload area without a status
   await expect(page.locator('html')).toHaveCSS('background-color','rgb(255, 255, 255)');
   await expect(page.locator('nav')).toContainText('Favoritos');
   await expect(page.locator('.welcome-content')).toHaveCSS('max-width','680px');
-  await expect(page.locator('.welcome-drop .browse')).toHaveCSS('border-radius','0px');
+  await expect(page.locator('.welcome-drop .browse')).toHaveCSS('border-radius','3px');
   const field=await page.locator('.welcome-drop').boundingBox();
   const note=await privacy.boundingBox();
   expect(note!.y).toBeGreaterThan(field!.y+field!.height);
   expect(await page.locator('.welcome-content').evaluate(el=>parseFloat(getComputedStyle(el).animationDuration))).toBeLessThan(.01);
+});
+
+test('Pegar abre una imagen del portapapeles desde la caja de inicio', async ({page}) => {
+  await page.goto('/');
+  await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 2;
+    canvas.getContext('2d')!.fillRect(0, 0, 2, 2);
+    Object.defineProperty(navigator.clipboard, 'read', {
+      value: async () => [new ClipboardItem({
+        'image/png': new Promise<Blob>(resolve => canvas.toBlob(blob => resolve(blob!)))
+      })]
+    });
+  });
+  const paste = page.getByRole('button', {name:'Pegar', exact:true});
+  const field = await page.locator('.image-drop').boundingBox();
+  expect((await paste.boundingBox())!.y).toBeGreaterThan(field!.y + field!.height);
+  await paste.click();
+  await expect(page.locator('.mode-main .filename')).toContainText('Imagen pegada');
 });
