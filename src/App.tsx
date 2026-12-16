@@ -45,7 +45,7 @@ function savedColors(): number[] {
 export default function App() {
   const [darkMode, setDarkMode] = useState(() => readStorage<unknown>('chromadrop.darkMode', false) === true);
   useEffect(() => {
-    document.documentElement.dataset.theme = darkMode ? 'dark' : 'light';
+    document.documentElement.dataset.theme = darkMode ? 'dark' : 'classic';
     try {
       localStorage.setItem('chromadrop.darkMode', JSON.stringify(darkMode));
     } catch {
