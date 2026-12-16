@@ -751,6 +751,13 @@ export default function App() {
             {nav}
             <p className="welcome-privacy">Tus imágenes se procesan solo en tu dispositivo.</p>
             {panels}
+            <footer className="welcome-footer">
+              <p>Colorín · Software de código abierto</p>
+              <div className="links">
+                <a className="link" href="https://github.com/ericantoniovibecoding/Colorin.#readme" target="_blank" rel="noopener noreferrer">Acerca de</a>
+                <a className="link" href="https://github.com/ericantoniovibecoding/Colorin./issues/new" target="_blank" rel="noopener noreferrer">Informar de un error</a>
+              </div>
+            </footer>
           </div>
         </main>
       ) : (
