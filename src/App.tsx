@@ -607,9 +607,6 @@ export default function App() {
       >
         Opciones
       </button>
-      <a className="link" href="https://github.com/ericantoniovibecoding/Colorin." target="_blank" rel="noopener noreferrer">
-        Ver código
-      </a>
     </nav>
   );
   const panels =
@@ -754,8 +751,8 @@ export default function App() {
             <footer className="welcome-footer">
               <p>Colorín · Software de código abierto</p>
               <div className="links">
-                <a className="link" href="./acerca.html" target="_blank" rel="noopener noreferrer">Acerca de</a>
-                <a className="link" href="https://github.com/ericantoniovibecoding/Colorin./issues/new" target="_blank" rel="noopener noreferrer">Informar de un error</a>
+                <a className="link" href="./acerca.html">Acerca de</a>
+                <a className="link" href="https://github.com/ericantoniovibecoding/Colorin./issues/new">Informar de un error</a>
               </div>
             </footer>
           </div>
