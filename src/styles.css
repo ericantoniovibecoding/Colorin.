@@ -900,10 +900,21 @@ td code {
 :root[data-theme='dark'] .is-selected .chip { outline-color: #ededed; }
 
 /* Discreet open-source footer on the welcome page. */
+.welcome-main {
+  position: relative;
+  padding-bottom: 90px;
+}
+.welcome-main:has(.panel) .welcome-footer {
+  position: static;
+  margin-top: 32px;
+}
+
 .welcome-footer {
-  margin: 36px auto 0;
-  padding-top: 12px;
-  border-top: 1px solid var(--rule);
+  position: absolute;
+  inset-inline: 16px;
+  bottom: 20px;
+  margin: 0;
+  padding: 12px 0 0;
   font-size: 12px;
   color: #555;
 }
