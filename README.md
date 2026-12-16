@@ -36,6 +36,12 @@ Extrae la paleta de una imagen o toma el color de un píxel. Todo se procesa en 
 
 En el móvil, la tabla aparece debajo de la imagen. En **Opciones** puedes activar la lupa de 9 × 9 píxeles y mostrar los porcentajes en la tabla.
 
+## Modo oscuro
+
+Abre **Opciones** y marca **Modo oscuro** para cambiar la apariencia de la interfaz. Desmarca la casilla para volver al modo claro clásico, que sigue siendo el predeterminado.
+
+El modo oscuro conserva la estética retro, la distribución y los controles de Colorín. No modifica los colores de la imagen ni los de las muestras extraídas. La preferencia se guarda en el almacenamiento local del navegador y se recupera al volver a abrir la aplicación.
+
 ## Cómo se calcula la paleta
 
 El navegador decodifica la imagen y la dibuja en un lienzo de Canvas. Un [Web Worker](src/analyze.worker.ts) recorre los píxeles por bloques, a la resolución original, y cuenta cuántas veces aparece cada combinación de rojo, verde, azul y transparencia (RGBA). El zoom solo cambia la vista. En un GIF animado se analiza el primer fotograma.
