@@ -38,3 +38,18 @@ test('Pegar abre una imagen del portapapeles desde la caja de inicio', async ({p
   await paste.click();
   await expect(page.locator('.mode-main .filename')).toContainText('Imagen pegada');
 });
+
+
+test('Colorín uses the orange palette icon in the tab and welcome footer', async ({page}) => {
+  await page.goto('/');
+  const favicon = page.locator('link[rel="icon"]');
+  await expect(favicon).toHaveAttribute('href', /favicon\.svg\?v=palette-2$/);
+  const logo = page.locator('.welcome-footer img');
+  await expect(logo).toBeVisible();
+  await expect(logo).toHaveJSProperty('complete', true);
+  expect(await logo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+  const url = new URL(await favicon.getAttribute('href') ?? '', page.url()).href;
+  const response = await page.request.get(url);
+  expect(response.ok()).toBeTruthy();
+  expect(await response.text()).toContain('fill="#ff6719"');
+});

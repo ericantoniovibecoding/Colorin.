@@ -793,7 +793,7 @@ export default function App() {
             <p className="welcome-privacy">Tus imágenes se procesan solo en tu dispositivo.</p>
             {panels}
             <footer className="welcome-footer">
-              <p>Colorín · Software de código abierto</p>
+              <p><img src="./logo.svg?v=palette-2" width="16" height="16" alt="" />Colorín · Software de código abierto</p>
               <div className="links">
                 <a className="link" href="./acerca.html">Acerca de</a>
                 <a className="link" href="https://github.com/ericantoniovibecoding/Colorin./issues/new">Informar de un error</a>
