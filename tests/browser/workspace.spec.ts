@@ -53,7 +53,7 @@ test('SVG favicon resolves from the built page and decodes', async ({page}) => {
   await expect(link).toHaveAttribute('sizes','any');
   const href=await link.getAttribute('href');
   expect(href).toBeTruthy();
-  expect(new URL(href!,'https://example.test/chromadrop/').pathname).toBe('/chromadrop/chromadrop-icon.svg');
+  expect(new URL(href!,'https://example.test/chromadrop/').pathname).toBe('/chromadrop/favicon.svg');
   const url=new URL(href!,page.url()).href;
   const response=await page.request.get(url);
   expect(response.ok()).toBe(true);
